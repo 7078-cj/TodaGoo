@@ -5,10 +5,10 @@ from rest_framework.generics import ListCreateAPIView
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
-from ...api_models.booking_models import Booking
-from ...api_models.chat_models import Message
-from ...serializers.chat_serializers import MessageSerializer
-from ...signals.chat_signals import broadcast_messages_seen
+from ..api_models.booking_models import Booking
+from ..api_models.chat_models import Message
+from ..serializers.chat_serializers import MessageSerializer
+from ..signals.chat_signals import broadcast_messages_seen
 
 
 def get_booking_participant_or_403(booking_id, user):

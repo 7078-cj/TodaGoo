@@ -33,7 +33,7 @@ class ConsumerBase(TransactionTestCase):
         cache.clear()
         # A new pending booking starts the real driver-assignment thread on commit. Here that
         # would delete the booking under the test and hold locks during the DB flush.
-        patcher = mock.patch("api.features.booking.signals._run_assignment")
+        patcher = mock.patch("api.signals.booking_signals._run_assignment")
         patcher.start()
         self.addCleanup(patcher.stop)
         self.toda = make_toda()

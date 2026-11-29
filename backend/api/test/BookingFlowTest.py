@@ -562,7 +562,7 @@ class DriverAssignmentTests(TestCase):
 # ---------------------------------------------------------------------------
 # Ride history
 # ---------------------------------------------------------------------------
-@mock.patch("api.features.chat.signals.broadcast")
+@mock.patch("api.signals.chat_signals.broadcast")
 class BookingHistoryTests(BookingBase):
     URL = "booking-history"
 

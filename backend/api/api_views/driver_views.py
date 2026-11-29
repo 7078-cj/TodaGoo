@@ -2,29 +2,29 @@ from django.core.cache import cache
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from django.contrib.auth.models import User
 
-from ...permissions.admin_permission import IsAdminProfile
-from ...serializers.driver_serializers import DriverSerializer, DriverStatusSerializer
-from ...permissions.driver_permissions import IsDriverOwnerOrAdmin
+from ..permissions.admin_permission import IsAdminProfile
+from ..serializers.driver_serializers import DriverSerializer, DriverStatusSerializer
+from ..permissions.driver_permissions import IsDriverOwnerOrAdmin
 from rest_framework.permissions import IsAuthenticated, AllowAny
-from ...utils.reconstruction import reconstruct_nested
+from ..utils.reconstruction import reconstruct_nested
 from rest_framework.response import Response
-from ...pagination import StandardPagination
-from ...utils.ProfileUpdateMixIn import ProfileUpdateMixin
-from ...utils.filtering import apply_user_search_filter, apply_rating_filter
+from ..pagination import StandardPagination
+from ..utils.ProfileUpdateMixIn import ProfileUpdateMixin
+from ..utils.filtering import apply_user_search_filter, apply_rating_filter
 from rest_framework.exceptions import ValidationError
-from ...utils.otp import (
+from ..utils.otp import (
     _verify_otp,
     _resend_otp,
     ROLE_DRIVER,
 )
-from ...api_models.user_models import Driver
+from ..api_models.user_models import Driver
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework import status
 from datetime import timedelta
 from django.db.models import Count, Sum
 from django.utils import timezone
-from ...api_models.booking_models import Booking
-from ...utils.distance import PH_TZ
+from ..api_models.booking_models import Booking
+from ..utils.distance import PH_TZ
 
 
 class DriverListCreateView(ListCreateAPIView):

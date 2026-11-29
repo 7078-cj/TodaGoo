@@ -1,5 +1,5 @@
 from django.urls import path
-from ..features.admin.views import (TodaBoundariesListCreateAPIView, 
+from ..api_views.admin_views import (TodaBoundariesListCreateAPIView, 
 TODAListCreateAPIView, 
 TodaBoundariesRetrieveUpdateDestroyAPIView, 
 TODARetrieveUpdateDestroyAPIView,
