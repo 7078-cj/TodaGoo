@@ -39,7 +39,7 @@ class ParticipantsBase(APITestCase):
 # ---------------------------------------------------------------------------
 # Chat
 # ---------------------------------------------------------------------------
-@mock.patch("api.features.chat.signals.broadcast")
+@mock.patch("api.signals.chat_signals.broadcast")
 class ChatTests(ParticipantsBase):
     def send(self, user, text="Hello", booking_id=None):
         self.as_user(user)
@@ -131,7 +131,7 @@ class ChatTests(ParticipantsBase):
 # ---------------------------------------------------------------------------
 # Incident reports
 # ---------------------------------------------------------------------------
-@mock.patch("api.features.reports.signals.get_channel_layer", return_value=None)
+@mock.patch("api.signals.reports_signals.get_channel_layer", return_value=None)
 class IncidentReportTests(ParticipantsBase):
     def report(self, user, incident="overcharging", booking_id=None, **extra):
         self.as_user(user)
@@ -267,7 +267,7 @@ class IncidentReportTests(ParticipantsBase):
 # ---------------------------------------------------------------------------
 # Resolution + resolved_at (shown in the app's report details)
 # ---------------------------------------------------------------------------
-@mock.patch("api.features.reports.signals.get_channel_layer", return_value=None)
+@mock.patch("api.signals.reports_signals.get_channel_layer", return_value=None)
 class IncidentReportResolutionTests(ParticipantsBase):
     def setUp(self):
         super().setUp()
@@ -350,7 +350,7 @@ def _png(name="evidence.png"):
     return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
 
 
-@mock.patch("api.features.reports.signals.get_channel_layer", return_value=None)
+@mock.patch("api.signals.reports_signals.get_channel_layer", return_value=None)
 class IncidentReportFromAppTests(ParticipantsBase):
     """utils/requests.js buildFormData sends lists as evidence_files[0], tags[0], ..."""
 
@@ -402,7 +402,7 @@ class IncidentReportFromAppTests(ParticipantsBase):
 # ---------------------------------------------------------------------------
 # Report notifications open the report (Profile -> Reports)
 # ---------------------------------------------------------------------------
-@mock.patch("api.features.reports.signals.get_channel_layer", return_value=None)
+@mock.patch("api.signals.reports_signals.get_channel_layer", return_value=None)
 class ReportNotificationLinkTests(ParticipantsBase):
     def setUp(self):
         super().setUp()

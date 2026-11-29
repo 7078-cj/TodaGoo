@@ -43,7 +43,7 @@ class OfferFlowTests(TestCase):
         self.booking = make_booking(self.passenger, status=Booking.Status.PENDING)
 
         # broadcasts from the expiry notice / booking_updated signal aren't under test here
-        for target in ("websocket.features.driver.broadcast", "api.features.booking.signals.broadcast"):
+        for target in ("websocket.features.driver.broadcast", "api.signals.booking_signals.broadcast"):
             patcher = mock.patch(target, create=True)
             patcher.start()
             self.addCleanup(patcher.stop)

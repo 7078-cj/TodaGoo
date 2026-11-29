@@ -147,7 +147,7 @@ class TriggerTests(LayerMixin, TestCase):
 
     # -- reported ----------------------------------------------------------
     def make_report(self, reporter, incident="overcharging"):
-        with mock.patch("api.features.reports.signals.get_channel_layer", return_value=None):
+        with mock.patch("api.signals.reports_signals.get_channel_layer", return_value=None):
             return IncidentReport.objects.create(
                 booking=self.booking, reported_by=reporter, location=point(PICKUP), incident_types=incident,
             )
@@ -169,7 +169,7 @@ class TriggerTests(LayerMixin, TestCase):
     def test_report_update_does_not_notify_again(self):
         report = self.make_report(self.passenger.user)
         report.status = "resolved"
-        with mock.patch("api.features.reports.signals.get_channel_layer", return_value=None):
+        with mock.patch("api.signals.reports_signals.get_channel_layer", return_value=None):
             report.save()
         # the reported driver is never told; only the reporter gets a "report_update"
         self.assertEqual(Notification.objects.filter(user=self.driver.user).count(), 0)
@@ -180,7 +180,7 @@ class TriggerTests(LayerMixin, TestCase):
 
     # -- new message -------------------------------------------------------
     def send(self, sender, receiver, text="hi"):
-        with mock.patch("api.features.chat.signals.broadcast"):
+        with mock.patch("api.signals.chat_signals.broadcast"):
             return Message.objects.create(booking=self.booking, sender=sender, receiver=receiver, message=text)
 
     def test_new_message_notifies_receiver(self):
@@ -348,13 +348,13 @@ class NotificationTypeTests(LayerMixin, APITestCase):
         self.assertEqual(self.only(self.passenger.user).booking_id, self.booking.id)
         Notification.objects.all().delete()
 
-        with mock.patch("api.features.chat.signals.broadcast"):
+        with mock.patch("api.signals.chat_signals.broadcast"):
             Message.objects.create(booking=self.booking, sender=self.passenger.user, receiver=self.driver.user, message="hi")
         self.assertEqual(self.only(self.driver.user).type, Notification.Type.NEW_MESSAGE)
         self.assertEqual(self.only(self.driver.user).booking_id, self.booking.id)
         Notification.objects.all().delete()
 
-        with mock.patch("api.features.reports.signals.get_channel_layer", return_value=None):
+        with mock.patch("api.signals.reports_signals.get_channel_layer", return_value=None):
             IncidentReport.objects.create(booking=self.booking, reported_by=self.passenger.user, location=point(PICKUP))
         self.assertFalse(Notification.objects.exists())  # reports notify nobody
 

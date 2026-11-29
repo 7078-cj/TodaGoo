@@ -50,7 +50,7 @@ class LogTestBase(APITestCase):
         self.passenger = make_passenger()
         self.driver = make_driver(self.toda, self.station)
         for target in (
-            "api.features.booking.signals.broadcast",
+            "api.signals.booking_signals.broadcast",
             "api.features.booking.helpers.offer_driver.broadcast",
             "api.features.booking.helpers.booking_error.broadcast",
             "websocket.features.driver.broadcast",
@@ -59,7 +59,7 @@ class LogTestBase(APITestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         # the real assignment thread would race the test; tests call assign_driver_sync themselves
-        patcher = mock.patch("api.features.booking.signals._run_assignment")
+        patcher = mock.patch("api.signals.booking_signals._run_assignment")
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -212,7 +212,7 @@ class EventLogTests(LogTestBase):
     def test_incident_reports_are_not_logged(self):
         booking = make_booking(self.passenger, self.driver, status=Booking.Status.COMPLETED)
         self.client.force_authenticate(self.passenger.user)
-        with mock.patch("api.features.reports.signals.get_channel_layer", return_value=None):
+        with mock.patch("api.signals.reports_signals.get_channel_layer", return_value=None):
             res = self.client.post(
                 reverse("incident-report-list-create"),
                 {"booking_id": booking.id, "location": PICKUP, "incident_types": "accident",

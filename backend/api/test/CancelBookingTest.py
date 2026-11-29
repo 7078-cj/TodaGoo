@@ -24,7 +24,7 @@ from .factories import PICKUP, idem, make_admin, make_booking, make_driver, make
 CANCEL = "booking-cancel"
 
 
-@mock.patch("api.features.booking.signals.broadcast")
+@mock.patch("api.signals.booking_signals.broadcast")
 class CancelBookingTests(APITestCase):
     def setUp(self):
         cache.clear()
@@ -100,7 +100,7 @@ class CancelBookingTests(APITestCase):
     def test_passenger_can_book_again_after_cancelling(self, broadcast):
         self.cancel(self.booking(Booking.Status.ACCEPTED))
         self.client.force_authenticate(self.passenger.user)
-        with mock.patch("api.features.booking.signals._run_assignment"):
+        with mock.patch("api.signals.booking_signals._run_assignment"):
             res = self.client.post(
                 reverse("booking-list"),
                 {"start": PICKUP, "start_address": "A", "end": {"lat": 14.56, "lng": 121.06}, "end_address": "B",
