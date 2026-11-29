@@ -15,7 +15,7 @@ from rest_framework.test import APITestCase
 
 # Adjust these imports to match your project layout
 from api.api_models.admin_models import RegisteredToda, Toda, TodaStation
-from api.features.user.models import Admin, Driver
+from api.api_models.user_models import Admin, Driver
 
 # URL names from your urls.py
 BOUNDARY_LIST = "toda-boundary-list-create"

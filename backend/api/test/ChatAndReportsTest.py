@@ -10,8 +10,8 @@ from rest_framework.test import APITestCase
 
 from api.api_models.booking_models import Booking
 from api.api_models.chat_models import Message
-from backend.api.api_models.reports_models import IncidentReport
-from api.features.user.models import Admin
+from api.api_models.reports_models import IncidentReport
+from api.api_models.user_models import Admin
 
 from .factories import (
     PICKUP, idem, make_admin, make_booking, make_driver, make_passenger, make_station, make_toda, make_user,
@@ -422,11 +422,11 @@ class ReportNotificationLinkTests(ParticipantsBase):
         return self.client.patch(reverse(REPORT_DETAIL, args=[self.report_id]), {"status": value}, format="json", **idem())
 
     def notifications(self, user, type_):
-        from api.features.user.models import Notification
+        from backend.api.api_models.user_models import Notification
         return list(Notification.objects.filter(user=user, type=type_))
 
     def test_reported_person_is_not_notified(self, _layer):
-        from api.features.user.models import Notification
+        from backend.api.api_models.user_models import Notification
         self.assertFalse(Notification.objects.filter(user=self.driver.user).exists())
 
     def test_resolving_notifies_the_reporter_once(self, _layer):

@@ -1,6 +1,6 @@
 
 from django.db import models
-from .features.user.models import *
+from .api_models.user_models import *
 from django.contrib.auth.models import User
 #import the models here in nested folder to migrate
 

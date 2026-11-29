@@ -28,7 +28,7 @@ from django.utils import timezone
 
 from ...api_models.booking_models import Booking
 from ...api_models.reports_models import IncidentReport
-from ..user.models import Driver
+from ...api_models.user_models import Driver
 
 
 CACHE_TTL = 60 * 15  # 15 minutes — adjust based on how often boundaries/stations actually change

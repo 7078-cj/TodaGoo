@@ -20,7 +20,7 @@ from rest_framework.test import APITestCase
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from api.features.user.models import Admin, Driver, Passenger
+from api.api_models.user_models import Admin, Driver, Passenger
 from ..utils import sms_password_reset as reset
 from ..utils.otp import generate_otp
 from ..utils.validation import normalize_ph_mobile

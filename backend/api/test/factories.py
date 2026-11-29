@@ -15,7 +15,7 @@ from django.contrib.gis.geos import Point, Polygon
 
 from api.api_models.admin_models import Toda, TodaStation
 from api.api_models.booking_models import Booking, DriverQueue
-from api.features.user.models import Admin, Driver, Passenger
+from api.api_models.user_models import Admin, Driver, Passenger
 
 PASSWORD = "Str0ng-Passw0rd!x"
 

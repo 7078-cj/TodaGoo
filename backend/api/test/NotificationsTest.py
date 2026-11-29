@@ -20,7 +20,7 @@ from api.features.notifications.triggers import (
     notify_booking_accepted, notify_if_driver_nearby, notify_new_message,
 )
 from api.api_models.reports_models import IncidentReport
-from api.features.user.models import Notification
+from api.api_models.user_models import Notification
 from api.features.user.utils import broadcast_notification, create_notification
 
 from .factories import (

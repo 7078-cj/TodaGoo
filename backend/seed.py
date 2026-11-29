@@ -6,7 +6,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "backend.settings")
 django.setup()
 
 from django.contrib.auth.models import User
-from api.features.user.models import Admin
+from api.api_models.user_models import Admin
 from api.api_models.admin_models import BookingSettings  
 
 

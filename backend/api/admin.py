@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .features.user.models import Admin
+from .api_models.user_models import Admin
 
 # Register your models here.
 admin.site.register(Admin)

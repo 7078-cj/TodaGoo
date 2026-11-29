@@ -8,7 +8,7 @@ from rest_framework.test import APITestCase
 
 
 # Adjust these imports to match your project layout
-from ..features.user.models import Admin, Passenger
+from ..api_models.user_models import Admin, Passenger
 from .factories import next_passenger_number
 
 # Adjust to your url names

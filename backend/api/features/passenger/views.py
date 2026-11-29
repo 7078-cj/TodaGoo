@@ -17,7 +17,7 @@ from ...utils.otp import (
     _resend_otp,
     ROLE_PASSENGER,
 )
-from ..user.models import Passenger
+from ...api_models.user_models import Passenger
 from rest_framework import status
 
 class PassengerListCreateView(ListCreateAPIView):

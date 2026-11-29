@@ -9,7 +9,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 # Adjust these imports to match your project layout
-from ..features.user.models import Admin, Driver
+from ..api_models.user_models import Admin, Driver
 from .factories import next_driver_number
 from ..api_models.admin_models import Toda, TodaStation, RegisteredToda
 

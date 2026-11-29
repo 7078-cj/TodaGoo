@@ -7,7 +7,7 @@ from rest_framework.throttling import SimpleRateThrottle
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 
-from .models import Notification
+from ...api_models.user_models import Notification
 from .serializers import UserSerializer, NotificationSerializer
 from ...rate_limit.TestThrottle import TestThrottle
 from rest_framework import status

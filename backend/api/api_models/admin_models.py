@@ -1,5 +1,4 @@
 from django.db import models
-from django.contrib.auth.models import User
 from django.contrib.gis.db import models as geomodels
 from django.db.models.functions import Lower
 

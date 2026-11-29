@@ -17,7 +17,7 @@ from ...utils.otp import (
     _resend_otp,
     ROLE_DRIVER,
 )
-from ..user.models import Driver
+from ...api_models.user_models import Driver
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework import status
 from datetime import timedelta

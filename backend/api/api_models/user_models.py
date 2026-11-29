@@ -1,8 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from django.utils import timezone
-from datetime import timedelta
-from ...api_models.admin_models import Toda,TodaStation
+from .admin_models import Toda,TodaStation
 from django.db.models import F
 from django.db.models.functions import Lower
 

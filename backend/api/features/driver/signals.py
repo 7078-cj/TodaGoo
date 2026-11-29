@@ -1,7 +1,7 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-from ..user.models import Driver
+from ...api_models.user_models import Driver
 from ...utils.otp import _queue_otp, ROLE_DRIVER
 
 

@@ -4,7 +4,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.features.user.models import Admin, Driver, Passenger
+from api.api_models.user_models import Admin, Driver, Passenger
 
 from .factories import next_driver_number, next_passenger_number
 
