@@ -2,7 +2,7 @@ from django.core.cache import cache
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from django.contrib.auth.models import User
-from .serializers import PassengerSerializer, PassengerStatusSerializer
+from ...serializers.passenger_serializers import PassengerSerializer, PassengerStatusSerializer
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from ...utils.reconstruction import reconstruct_nested
 from rest_framework.response import Response
