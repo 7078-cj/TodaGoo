@@ -13,7 +13,7 @@ from api.features.booking.utils import assign_driver_sync
 from api.api_models.booking_models import DriverQueue
 from django.contrib.gis.geos import Point
 import asyncio
-from api.features.booking.serializers import BookingSerializer
+from api.serializers.booking_serializers import BookingSerializer
 from api.features.booking.helpers.offer_guard import claim_offer
 from api.broadcast import broadcast
 from api.utils.security import parse_lat_lng

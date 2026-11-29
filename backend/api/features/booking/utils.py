@@ -1,7 +1,7 @@
 from django.db import transaction
 
 from ...api_models.booking_models import Booking
-from .serializers import BookingSerializer
+from ...serializers.booking_serializers import BookingSerializer
 
 from .helpers.booking_error import booking_error
 from .helpers.nearest_toda import get_nearest_toda

@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from ...api_models.reports_models import IncidentReport, IncidentEvidence, REPORT_TAGS
 from ...utils.fields import PointField
-from ..booking.serializers import BookingSerializer
+from ...serializers.booking_serializers import BookingSerializer
 from ...utils.uploads import validate_file_size, validate_file_count
 
 class IncidentEvidenceSerializer(serializers.ModelSerializer):

@@ -7,7 +7,7 @@ from ...api_models.booking_models import Booking, Rate
 from django.db.models import Avg
 from .utils import assign_driver_sync
 from ...broadcast import broadcast
-from .serializers import BookingSerializer
+from ...serializers.booking_serializers import BookingSerializer
 from .logs import log_requested, log_rated
 import logging
 logger = logging.getLogger(__name__)
