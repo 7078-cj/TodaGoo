@@ -251,7 +251,7 @@ class DriverEarningsTests(ProfileBase):
 
     def earnings(self, user=None):
         self.client.force_authenticate(user or self.driver.user)
-        with mock.patch("api.features.driver.views.timezone.now", return_value=self.NOW):
+        with mock.patch("api.api_views.driver_views.timezone.now", return_value=self.NOW):
             return self.client.get(reverse(self.URL))
 
     def test_today_week_month_buckets(self):
