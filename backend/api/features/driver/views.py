@@ -3,7 +3,7 @@ from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIV
 from django.contrib.auth.models import User
 
 from ...features.admin.permission import IsAdminProfile
-from .serializers import DriverSerializer, DriverStatusSerializer
+from ...serializers.driver_serializers import DriverSerializer, DriverStatusSerializer
 from .permissions import IsDriverOwnerOrAdmin
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from ...utils.reconstruction import reconstruct_nested

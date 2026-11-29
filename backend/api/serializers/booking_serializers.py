@@ -1,7 +1,7 @@
 from django.contrib.gis.geos import Point
 from rest_framework import serializers
 from ..api_models.booking_models import Booking, BookingLog, Stop, DriverQueue, Rate, User
-from ..features.driver.serializers import DriverReadSerializer
+from .driver_serializers import DriverReadSerializer
 from ..features.passenger.serializers import PassengerReadSerializer
 from rest_framework.exceptions import PermissionDenied
 from ..utils.fields import PointField
