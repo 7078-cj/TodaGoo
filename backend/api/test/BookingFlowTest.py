@@ -593,7 +593,7 @@ class BookingHistoryTests(BookingBase):
         self.assertEqual(len(ids), 2)
 
     def test_detail_fields(self, _broadcast):
-        from backend.api.api_models.chat_models import Message
+        from api.api_models.chat_models import Message
         Message.objects.create(booking=self.completed, sender=self.driver.user, receiver=self.passenger.user, message="Here")
         Message.objects.create(booking=self.completed, sender=self.passenger.user, receiver=self.driver.user, message="Coming")
         Rate.objects.create(user=self.driver.user, rater=self.passenger.user, booking=self.completed, score=5)
