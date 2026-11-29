@@ -10,7 +10,7 @@ from rest_framework.test import APITestCase
 
 from api.api_models.booking_models import Booking
 from api.api_models.chat_models import Message
-from api.features.reports.models import IncidentReport
+from backend.api.api_models.reports_models import IncidentReport
 from api.features.user.models import Admin
 
 from .factories import (

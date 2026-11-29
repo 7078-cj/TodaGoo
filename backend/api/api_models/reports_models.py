@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from ...api_models.booking_models import Booking
+from .booking_models import Booking
 from django.contrib.gis.db import models as geomodels
 
 # Optional tags the reporter can add in the app ("Tags" on the report form)
@@ -81,7 +81,7 @@ class IncidentReport(models.Model):
 
 def incident_evidence_path(instance, filename):
     # [SEC-H9] store under a random name instead of the uploader's filename
-    from ...utils.uploads import random_filename
+    from ..utils.uploads import random_filename
     return f"incident_evidence/{instance.report_id}/{random_filename(filename)}"
 
 

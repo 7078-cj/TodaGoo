@@ -9,7 +9,7 @@ from ...utils.reconstruction import reconstruct_nested, collect_indexed_lists
 from rest_framework import status
 from ...idempotency import IdempotentAPIView
 
-from .models import IncidentReport
+from ...api_models.reports_models import IncidentReport
 from .serializers import (
     IncidentReportSerializer,
     IncidentReportCreateSerializer,

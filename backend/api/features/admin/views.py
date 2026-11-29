@@ -27,7 +27,7 @@ from django.utils import timezone
 
 
 from ...api_models.booking_models import Booking
-from ..reports.models import IncidentReport
+from ...api_models.reports_models import IncidentReport
 from ..user.models import Driver
 
 

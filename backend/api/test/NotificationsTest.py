@@ -19,7 +19,7 @@ from api.features.notifications import chat_presence
 from api.features.notifications.triggers import (
     notify_booking_accepted, notify_if_driver_nearby, notify_new_message,
 )
-from api.features.reports.models import IncidentReport
+from api.api_models.reports_models import IncidentReport
 from api.features.user.models import Notification
 from api.features.user.utils import broadcast_notification, create_notification
 

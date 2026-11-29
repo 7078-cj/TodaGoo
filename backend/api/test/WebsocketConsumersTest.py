@@ -328,7 +328,7 @@ class ReportsConsumerTests(ConsumerBase):
         self.admin = make_admin("TODA")
 
     async def test_toda_admin_gets_report_updates(self):
-        from api.features.reports.models import IncidentReport
+        from backend.api.api_models.reports_models import IncidentReport
         from django.contrib.gis.geos import Point
 
         communicator, connected, _ = await self.connect("/ws/reports/TODA", self.admin)
