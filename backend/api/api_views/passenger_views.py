@@ -2,22 +2,22 @@ from django.core.cache import cache
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from django.contrib.auth.models import User
-from ...serializers.passenger_serializers import PassengerSerializer, PassengerStatusSerializer
+from ..serializers.passenger_serializers import PassengerSerializer, PassengerStatusSerializer
 from rest_framework.permissions import IsAuthenticated, AllowAny
-from ...utils.reconstruction import reconstruct_nested
+from ..utils.reconstruction import reconstruct_nested
 from rest_framework.response import Response
-from ...permissions.passenger_permissions import IsPassengerOwnerOrAdmin
-from ...pagination import StandardPagination
-from ...utils.ProfileUpdateMixIn import ProfileUpdateMixin
-from ...utils.filtering import apply_user_search_filter, apply_rating_filter
+from ..permissions.passenger_permissions import IsPassengerOwnerOrAdmin
+from ..pagination import StandardPagination
+from ..utils.ProfileUpdateMixIn import ProfileUpdateMixin
+from ..utils.filtering import apply_user_search_filter, apply_rating_filter
 from rest_framework.exceptions import ValidationError
-from ...permissions.admin_permission import IsAdminProfile
-from ...utils.otp import (
+from ..permissions.admin_permission import IsAdminProfile
+from ..utils.otp import (
     _verify_otp,
     _resend_otp,
     ROLE_PASSENGER,
 )
-from ...api_models.user_models import Passenger
+from ..api_models.user_models import Passenger
 from rest_framework import status
 
 class PassengerListCreateView(ListCreateAPIView):

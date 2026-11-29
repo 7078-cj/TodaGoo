@@ -4,7 +4,7 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-from ..features.user.views import (registerUser, 
+from ..api_views.user_views import (registerUser, 
                     MyTokenObtainPairView, 
                     test, 
                     request_password_reset, 
@@ -18,7 +18,7 @@ from ..features.user.views import (registerUser,
                     delete_notification,
                     delete_notifications_bulk,
                     change_password)
-from ..features.user.sms_reset_views import request_sms_reset, verify_sms_reset, confirm_sms_reset
+from ..api_views.sms_reset_views import request_sms_reset, verify_sms_reset, confirm_sms_reset
 
 
 urlpatterns = [
