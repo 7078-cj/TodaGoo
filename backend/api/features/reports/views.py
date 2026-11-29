@@ -10,7 +10,7 @@ from rest_framework import status
 from ...idempotency import IdempotentAPIView
 
 from ...api_models.reports_models import IncidentReport
-from .serializers import (
+from ...serializers.reports_serializers import (
     IncidentReportSerializer,
     IncidentReportCreateSerializer,
     IncidentReportStatusUpdateSerializer,

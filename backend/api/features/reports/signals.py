@@ -5,7 +5,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 from ...api_models.reports_models import IncidentReport
-from .serializers import IncidentReportSerializer
+from ...serializers.reports_serializers import IncidentReportSerializer
 
 
 @receiver(post_save, sender=IncidentReport)
