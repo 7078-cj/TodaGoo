@@ -7,7 +7,7 @@ from rest_framework.response import Response
 
 from ...api_models.booking_models import Booking
 from ...api_models.chat_models import Message
-from .serializers import MessageSerializer
+from ...serializers.chat_serializers import MessageSerializer
 from .signals import broadcast_messages_seen
 
 

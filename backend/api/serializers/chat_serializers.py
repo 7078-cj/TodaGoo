@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from ...api_models.chat_models import Message
+from ..api_models.chat_models import Message
 
 
 class MessageSerializer(serializers.ModelSerializer):

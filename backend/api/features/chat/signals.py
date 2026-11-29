@@ -3,7 +3,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 from ...api_models.chat_models import Message
-from .serializers import MessageSerializer
+from ...serializers.chat_serializers import MessageSerializer
 from ...broadcast import broadcast
 
 
