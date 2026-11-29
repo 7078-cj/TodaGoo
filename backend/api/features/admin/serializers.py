@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import RegisteredToda, Toda, TodaStation, BookingSettings
+from ...api_models.admin_models import RegisteredToda, Toda, TodaStation, BookingSettings
 from django.contrib.gis.geos import Polygon
 from ...utils.fields import PointField
 from ...utils.validation import TodaValidationMixin

@@ -9,5 +9,5 @@ from .features.passenger.models import *
 from .features.driver.models import *
 from .features.booking.models import *
 from .features.reports.models import *
-from .features.admin.models import *
+from .api_models.admin_models import *
 from .features.chat.models import *

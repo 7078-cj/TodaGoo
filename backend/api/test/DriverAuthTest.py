@@ -11,7 +11,7 @@ from rest_framework.test import APITestCase
 # Adjust these imports to match your project layout
 from ..features.user.models import Admin, Driver
 from .factories import next_driver_number
-from ..features.admin.models import Toda, TodaStation, RegisteredToda
+from ..api_models.admin_models import Toda, TodaStation, RegisteredToda
 
 # Adjust to your url names
 LIST_CREATE_URL = "list_create_driver"

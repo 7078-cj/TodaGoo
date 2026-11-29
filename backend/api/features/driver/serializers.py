@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
 from ..user.models import Driver
-from ..admin.models import RegisteredToda, TodaStation
+from ...api_models.admin_models import RegisteredToda, TodaStation
 from ..user.serializers import UserSerializer
 
 from ...utils.validation import DriverValidationMixin

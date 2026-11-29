@@ -1,6 +1,6 @@
 from django.contrib.gis.geos import Point
 from math import radians, sin, cos, sqrt, atan2
-from ..features.admin.models import Toda, BookingSettings
+from ..api_models.admin_models import Toda, BookingSettings
 from datetime import time
 from zoneinfo import ZoneInfo
 
