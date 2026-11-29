@@ -6,12 +6,12 @@ class ApiConfig(AppConfig):
     name = 'api'
 
     def ready(self):
-        import api.features.booking.signals
-        import api.features.admin.signals
-        import api.features.passenger.signals
-        import api.features.driver.signals
-        import api.features.reports.signals
-        import api.features.chat.signals
-        import api.features.user.signals
-        import api.features.notifications.signals
-        import api.features.booking.availability_signals
+        import api.signals.booking_signals
+        import api.signals.admin_signals
+        import api.signals.passenger_signals
+        import api.signals.driver_signals
+        import api.signals.reports_signals
+        import api.signals.chat_signals
+        import api.signals.user_signals
+        import api.signals.notifications_signals
+        import api.signals.booking_availability_signals

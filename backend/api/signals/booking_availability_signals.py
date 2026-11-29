@@ -1,8 +1,8 @@
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
-from .helpers.driver_availability import broadcast_driver_availability
-from ...api_models.booking_models import DriverQueue
+from ..features.booking.helpers.driver_availability import broadcast_driver_availability
+from ..api_models.booking_models import DriverQueue
 
 
 @receiver(post_save, sender=DriverQueue)

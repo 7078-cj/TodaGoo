@@ -1,9 +1,9 @@
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 
-from ...api_models.chat_models import Message
-from ...api_models.reports_models import IncidentReport
-from .triggers import notify_new_message, notify_report_status_changed
+from ..api_models.chat_models import Message
+from ..api_models.reports_models import IncidentReport
+from ..features.notifications.triggers import notify_new_message, notify_report_status_changed
 
 
 @receiver(post_save, sender=Message)

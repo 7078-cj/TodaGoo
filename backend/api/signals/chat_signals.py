@@ -2,9 +2,9 @@ from django.db import transaction
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-from ...api_models.chat_models import Message
-from ...serializers.chat_serializers import MessageSerializer
-from ...broadcast import broadcast
+from ..api_models.chat_models import Message
+from ..serializers.chat_serializers import MessageSerializer
+from ..broadcast import broadcast
 
 
 @receiver(post_save, sender=Message)
