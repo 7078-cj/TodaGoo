@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import IncidentReportListCreateView, IncidentReportRetrieveUpdateView
+from ..features.reports.views import IncidentReportListCreateView, IncidentReportRetrieveUpdateView
 
 urlpatterns = [
     path("", IncidentReportListCreateView.as_view(), name="incident-report-list-create"),

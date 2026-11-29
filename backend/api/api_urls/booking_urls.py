@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import BookingView, BookingDetailView, driver_queue, driver_dequeue, driver_queue_status, RateView, get_fare_price, get_booking_history, cancel_booking
+from ..features.booking.views import BookingView, BookingDetailView, driver_queue, driver_dequeue, driver_queue_status, RateView, get_fare_price, get_booking_history, cancel_booking
 urlpatterns = [
     path('', BookingView.as_view(), name='booking-list'),
     path('<int:booking_id>/', BookingDetailView.as_view(), name='booking-detail'),

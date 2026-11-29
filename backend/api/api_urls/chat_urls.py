@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import MessageListCreateView, MarkMessagesSeenView
+from ..features.chat.views import MessageListCreateView, MarkMessagesSeenView
 
 urlpatterns = [
     path('', MessageListCreateView.as_view(), name='message'),

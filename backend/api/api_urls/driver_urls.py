@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import (
+from ..features.driver.views import (
     DriverListCreateView,
     DriverRetrieveUpdateDestroyView,
     check_or_send_verification_otp,

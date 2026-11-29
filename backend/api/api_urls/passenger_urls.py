@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import (
+from ..features.passenger.views import (
     PassengerListCreateView,
     PassengerRetrieveUpdateDestroyView,
     check_or_send_verification_otp,
