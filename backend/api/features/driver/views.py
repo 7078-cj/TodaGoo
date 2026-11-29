@@ -2,9 +2,9 @@ from django.core.cache import cache
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from django.contrib.auth.models import User
 
-from ...features.admin.permission import IsAdminProfile
+from ...permissions.admin_permission import IsAdminProfile
 from ...serializers.driver_serializers import DriverSerializer, DriverStatusSerializer
-from .permissions import IsDriverOwnerOrAdmin
+from ...permissions.driver_permissions import IsDriverOwnerOrAdmin
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from ...utils.reconstruction import reconstruct_nested
 from rest_framework.response import Response

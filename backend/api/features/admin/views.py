@@ -11,7 +11,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
 from  ...pagination import StandardPagination
-from .permission import TodaAdminPermission
+from ...permissions.admin_permission import TodaAdminPermission
 from ...api_models.admin_models import RegisteredToda, Toda, TodaStation, BookingSettings
 from ...serializers.admin_serializers import  TodaReadSerializer, TodaWriteSerializer, RegisterWriteTodaSerializer, RegisteredReadTodaSerializer, TodaStationSerializer, BookingSettingSerializer
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser

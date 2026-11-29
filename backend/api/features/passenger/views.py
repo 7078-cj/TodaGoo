@@ -6,12 +6,12 @@ from ...serializers.passenger_serializers import PassengerSerializer, PassengerS
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from ...utils.reconstruction import reconstruct_nested
 from rest_framework.response import Response
-from .permissions import IsPassengerOwnerOrAdmin
+from ...permissions.passenger_permissions import IsPassengerOwnerOrAdmin
 from ...pagination import StandardPagination
 from ...utils.ProfileUpdateMixIn import ProfileUpdateMixin
 from ...utils.filtering import apply_user_search_filter, apply_rating_filter
 from rest_framework.exceptions import ValidationError
-from ...features.admin.permission import IsAdminProfile
+from ...permissions.admin_permission import IsAdminProfile
 from ...utils.otp import (
     _verify_otp,
     _resend_otp,
