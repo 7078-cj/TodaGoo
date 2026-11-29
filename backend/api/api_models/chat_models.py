@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from ...api_models.booking_models import Booking
+from .booking_models import Booking
 
 
 class Message(models.Model):

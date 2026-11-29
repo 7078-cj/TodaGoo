@@ -5,7 +5,7 @@ from ..driver.serializers import DriverReadSerializer
 from ..passenger.serializers import PassengerReadSerializer
 from rest_framework.exceptions import PermissionDenied
 from ...utils.fields import PointField
-from ..chat.models import Message
+from ...api_models.chat_models import Message
 
 
 class StopSerializer(serializers.ModelSerializer):
