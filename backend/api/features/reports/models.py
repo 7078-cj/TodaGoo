@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from ..booking.models import Booking
+from ...api_models.booking_models import Booking
 from django.contrib.gis.db import models as geomodels
 
 # Optional tags the reporter can add in the app ("Tags" on the report form)

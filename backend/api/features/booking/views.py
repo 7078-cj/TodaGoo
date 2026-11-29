@@ -11,7 +11,7 @@ from .serializers import (
     BookingHistorySerializer,
     Message
 )
-from .models import Booking, DriverQueue, Rate
+from ...api_models.booking_models import Booking, DriverQueue, Rate
 from rest_framework.views import APIView
 from ...utils.distance import calculate_price
 from django.contrib.gis.geos import Point

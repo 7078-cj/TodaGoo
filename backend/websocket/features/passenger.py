@@ -3,7 +3,7 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 from websocket.auth import SubprotocolAcceptMixin
 from channels.db import database_sync_to_async
 from django.core.exceptions import ObjectDoesNotExist
-from api.features.booking.models import Booking
+from api.api_models.booking_models import Booking
 from api.features.booking.serializers import BookingSerializer
 from api.features.booking.helpers.driver_availability import PASSENGERS_ONLINE_GROUP, driver_availability_payload
 

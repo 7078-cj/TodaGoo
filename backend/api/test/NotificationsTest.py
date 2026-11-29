@@ -13,7 +13,7 @@ from api.features.booking.helpers.driver_availability import (
     PASSENGERS_ONLINE_GROUP, count_ready_drivers, driver_availability_payload,
 )
 from api.features.booking.helpers.pickup_proximity import PICKUP_RADIUS_M
-from api.features.booking.models import Booking, DriverQueue
+from api.api_models.booking_models import Booking, DriverQueue
 from api.features.chat.models import Message
 from api.features.notifications import chat_presence
 from api.features.notifications.triggers import (

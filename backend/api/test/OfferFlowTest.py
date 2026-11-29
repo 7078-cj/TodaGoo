@@ -8,7 +8,7 @@ from django.core.cache import cache
 from django.test import TestCase
 
 from api.features.booking.helpers.offer_guard import claim_offer, is_booking_offered_to
-from api.features.booking.models import Booking, DriverQueue
+from api.api_models.booking_models import Booking, DriverQueue
 from api.features.booking.utils import assign_driver_sync
 from websocket.features.driver import DriverConsumer
 

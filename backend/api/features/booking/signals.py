@@ -3,7 +3,7 @@ import threading
 from django.db import transaction
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from .models import Booking, Rate
+from ...api_models.booking_models import Booking, Rate
 from django.db.models import Avg
 from .utils import assign_driver_sync
 from ...broadcast import broadcast

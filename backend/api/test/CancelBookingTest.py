@@ -16,7 +16,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.features.booking.models import Booking
+from api.api_models.booking_models import Booking
 from api.features.user.models import Notification
 
 from .factories import PICKUP, idem, make_admin, make_booking, make_driver, make_passenger, make_station, make_toda

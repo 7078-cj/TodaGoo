@@ -8,7 +8,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.features.booking.models import Booking
+from api.api_models.booking_models import Booking
 from api.features.chat.models import Message
 from api.features.reports.models import IncidentReport
 from api.features.user.models import Admin

@@ -15,7 +15,7 @@ from rest_framework.test import APITestCase
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from api.features.booking.models import Booking
+from api.api_models.booking_models import Booking
 from ..utils import password_change
 from ..utils.distance import PH_TZ
 

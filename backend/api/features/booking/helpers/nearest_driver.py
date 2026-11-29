@@ -1,5 +1,5 @@
 from django.contrib.gis.db.models.functions import Distance
-from ..models import DriverQueue
+from ....api_models.booking_models import DriverQueue
 
 def get_nearest_driver(toda, toda_station, exclude_driver_ids, booking):
     base_qs = (

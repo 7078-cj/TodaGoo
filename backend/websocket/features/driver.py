@@ -8,9 +8,9 @@ from django.db import transaction
 from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist
 
-from api.features.booking.models import Booking
+from api.api_models.booking_models import Booking
 from api.features.booking.utils import assign_driver_sync
-from api.features.booking.models import DriverQueue
+from api.api_models.booking_models import DriverQueue
 from django.contrib.gis.geos import Point
 import asyncio
 from api.features.booking.serializers import BookingSerializer

@@ -7,7 +7,7 @@ django.setup()
 
 from django.contrib.auth.models import User
 from api.features.user.models import Admin
-from backend.api.api_models.admin_models import BookingSettings  
+from api.api_models.admin_models import BookingSettings  
 
 
 def create_admin(username, password, department):

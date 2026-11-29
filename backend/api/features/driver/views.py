@@ -23,7 +23,7 @@ from rest_framework import status
 from datetime import timedelta
 from django.db.models import Count, Sum
 from django.utils import timezone
-from ..booking.models import Booking
+from ...api_models.booking_models import Booking
 from ...utils.distance import PH_TZ
 
 

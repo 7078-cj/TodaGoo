@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 
 from .features.passenger.models import *
 from .features.driver.models import *
-from .features.booking.models import *
+from .api_models.booking_models import *
 from .features.reports.models import *
 from .api_models.admin_models import *
 from .features.chat.models import *

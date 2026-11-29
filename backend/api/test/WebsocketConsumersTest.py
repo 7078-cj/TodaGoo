@@ -16,7 +16,7 @@ from channels.testing import WebsocketCommunicator
 from django.core.cache import cache
 from django.test import TransactionTestCase, override_settings
 
-from api.features.booking.models import Booking
+from api.api_models.booking_models import Booking
 from api.features.notifications import chat_presence
 from api.features.user.models import Notification
 from api.features.user.utils import create_notification

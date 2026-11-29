@@ -1,7 +1,7 @@
 from django.core.cache import cache
 
 from ..booking.helpers.pickup_proximity import is_near_pickup
-from ..booking.models import Booking
+from ...api_models.booking_models import Booking
 from ..booking.logs import log_driver_nearby
 from ..user.models import Notification
 from ..user.utils import create_notification

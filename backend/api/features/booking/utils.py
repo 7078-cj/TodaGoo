@@ -1,6 +1,6 @@
 from django.db import transaction
 
-from .models import Booking
+from ...api_models.booking_models import Booking
 from .serializers import BookingSerializer
 
 from .helpers.booking_error import booking_error

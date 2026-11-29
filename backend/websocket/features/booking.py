@@ -5,7 +5,7 @@ from channels.db import database_sync_to_async
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.cache import cache
 
-from api.features.booking.models import Booking
+from api.api_models.booking_models import Booking
 from api.features.booking.serializers import BookingSerializer
 from api.utils.security  import parse_lat_lng
 from api.features.notifications.triggers import notify_if_driver_nearby

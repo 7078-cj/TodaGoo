@@ -26,7 +26,7 @@ from ...utils.uploads import validate_excel_upload
 from django.utils import timezone
 
 
-from ..booking.models import Booking
+from ...api_models.booking_models import Booking
 from ..reports.models import IncidentReport
 from ..user.models import Driver
 

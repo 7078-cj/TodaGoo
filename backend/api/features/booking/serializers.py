@@ -1,6 +1,6 @@
 from django.contrib.gis.geos import Point
 from rest_framework import serializers
-from .models import Booking, BookingLog, Stop, DriverQueue, Rate, User
+from ...api_models.booking_models import Booking, BookingLog, Stop, DriverQueue, Rate, User
 from ..driver.serializers import DriverReadSerializer
 from ..passenger.serializers import PassengerReadSerializer
 from rest_framework.exceptions import PermissionDenied

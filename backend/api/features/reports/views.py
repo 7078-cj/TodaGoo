@@ -2,7 +2,7 @@ from rest_framework import permissions
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateAPIView
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.response import Response
-from ..booking.models import Booking
+from ...api_models.booking_models import Booking
 from rest_framework.exceptions import PermissionDenied, NotFound, ValidationError
 from ...pagination import StandardPagination
 from ...utils.reconstruction import reconstruct_nested, collect_indexed_lists
