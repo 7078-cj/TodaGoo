@@ -8,7 +8,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 
 from ...api_models.user_models import Notification
-from .serializers import UserSerializer, NotificationSerializer
+from ...serializers.user_serializers import UserSerializer, NotificationSerializer
 from ...rate_limit.TestThrottle import TestThrottle
 from rest_framework import status
 from .utils import send_reset_email, delete_notifications
