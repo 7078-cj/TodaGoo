@@ -197,7 +197,7 @@ class ChangePasswordTests(ProfileBase):
         self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_attempts_are_throttled(self):
-        with mock.patch("api.features.user.views.PasswordChangeThrottle.get_rate", return_value="2/hour"):
+        with mock.patch("api.api_views.user_views.PasswordChangeThrottle.get_rate", return_value="2/hour"):
             codes = [self.change(current_password="wrong", new_password=NEW_PASSWORD).status_code for _ in range(3)]
         self.assertEqual(codes, [400, 400, 429])
 
@@ -225,7 +225,7 @@ class PasswordResetThrottleTests(APITestCase):
         cache.clear()
 
     def test_forgot_password_is_throttled_per_ip(self):
-        with mock.patch("api.features.user.views.PasswordResetThrottle.get_rate", return_value="2/hour"):
+        with mock.patch("api.api_views.user_views.PasswordResetThrottle.get_rate", return_value="2/hour"):
             codes = [
                 self.client.post(reverse("request_password_reset"), {"email": "x@example.com"}).status_code
                 for _ in range(3)
