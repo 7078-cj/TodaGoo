@@ -21,7 +21,7 @@ from api.features.notifications.triggers import (
 )
 from api.api_models.reports_models import IncidentReport
 from api.api_models.user_models import Notification
-from api.features.user.utils import broadcast_notification, create_notification
+from backend.api.utils.user_utils import broadcast_notification, create_notification
 
 from .factories import (
     PICKUP, make_admin, make_booking, make_driver, make_passenger, make_station, make_toda, offset, point,

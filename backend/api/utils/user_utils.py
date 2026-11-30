@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
 
-from ...api_models.user_models import Notification
+from ..api_models.user_models import Notification
 
 
 def notification_group(user_id):

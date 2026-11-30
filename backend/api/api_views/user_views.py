@@ -11,7 +11,7 @@ from ..api_models.user_models import Notification
 from ..serializers.user_serializers import UserSerializer, NotificationSerializer
 from ..rate_limit.TestThrottle import TestThrottle
 from rest_framework import status
-from ..features.user.utils import send_reset_email, delete_notifications
+from ..utils.user_utils import send_reset_email, delete_notifications
 from ..utils.security import get_user_by_email, blacklist_user_tokens
 from ..utils.password_change import change_password as apply_password_change
 from rest_framework.permissions import IsAuthenticated

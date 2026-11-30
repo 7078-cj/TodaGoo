@@ -19,7 +19,7 @@ from django.test import TransactionTestCase, override_settings
 from api.api_models.booking_models import Booking
 from api.features.notifications import chat_presence
 from api.api_models.user_models import Notification
-from api.features.user.utils import create_notification
+from api.utils.user_utils import create_notification
 from websocket.routing import websocket_urlpatterns
 
 from .factories import PICKUP, make_booking, make_driver, make_passenger, make_station, make_toda, offset, queue_driver

@@ -2,7 +2,7 @@ from asgiref.sync import sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
 from websocket.auth import SubprotocolAcceptMixin
 import json
-from api.features.user.utils import notification_group
+from api.utils.user_utils import notification_group
 
 class NotificationConsumer(SubprotocolAcceptMixin, AsyncWebsocketConsumer):  # [SEC-H8]
     async def connect(self):
