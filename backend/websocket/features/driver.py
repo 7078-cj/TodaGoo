@@ -9,16 +9,16 @@ from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist
 
 from api.api_models.booking_models import Booking
-from api.features.booking.utils import assign_driver_sync
+from api.utils.booking_utils import assign_driver_sync
 from api.api_models.booking_models import DriverQueue
 from django.contrib.gis.geos import Point
 import asyncio
 from api.serializers.booking_serializers import BookingSerializer
-from api.features.booking.helpers.offer_guard import claim_offer
+from api.helpers.offer_guard import claim_offer
 from api.broadcast import broadcast
 from api.utils.security import parse_lat_lng
 from api.features.notifications.triggers import notify_booking_accepted
-from api.features.booking.logs import log_accepted, log_offer_declined, log_offer_expired
+from api.helpers.logs import log_accepted, log_offer_declined, log_offer_expired
 
 
 class DriverConsumer(SubprotocolAcceptMixin, AsyncWebsocketConsumer):  # [SEC-H8]

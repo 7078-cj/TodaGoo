@@ -11,7 +11,7 @@ from rest_framework.test import APITestCase
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from api.features.booking.helpers.offer_guard import is_booking_offered_to
+from api.helpers.offer_guard import is_booking_offered_to
 from ..utils.password_reset import (
     RESET_LOCKED, RESET_OK, check_reset_code, issue_reset_code,
 )

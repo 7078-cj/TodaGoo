@@ -14,9 +14,9 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.features.booking.logs import log_booking_event
+from backend.api.helpers.logs import log_booking_event
 from api.api_models.booking_models import Booking, BookingLog, Rate
-from api.features.booking.utils import assign_driver_sync
+from  api.utils.booking_utils import assign_driver_sync
 from api.features.notifications.triggers import notify_if_driver_nearby
 from websocket.features.driver import DriverConsumer
 

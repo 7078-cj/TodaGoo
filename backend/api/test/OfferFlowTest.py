@@ -7,9 +7,9 @@ from unittest import mock
 from django.core.cache import cache
 from django.test import TestCase
 
-from api.features.booking.helpers.offer_guard import claim_offer, is_booking_offered_to
+from api.helpers.offer_guard import claim_offer, is_booking_offered_to
 from api.api_models.booking_models import Booking, DriverQueue
-from api.features.booking.utils import assign_driver_sync
+from  api.utils.booking_utils import assign_driver_sync
 from websocket.features.driver import DriverConsumer
 
 from .factories import PICKUP, make_booking, make_driver, make_passenger, make_station, make_toda, offset, queue_driver

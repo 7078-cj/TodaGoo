@@ -23,11 +23,11 @@ from rest_framework.exceptions import ValidationError
 
 from ..utils.roles import is_toda_admin
 from ..utils.security import validate_booking_payload, DRIVER_PENDING
-from ..features.booking.helpers.pickup_proximity import PICKUP_RADIUS_M, distance_to_pickup_m, get_driver_coords
+from ..helpers.pickup_proximity import PICKUP_RADIUS_M, distance_to_pickup_m, get_driver_coords
 from django.db import transaction
 from django.db.models import Prefetch
 from ..features.notifications.triggers import notify_booking_cancelled
-from ..features.booking.logs import log_cancelled_by_passenger, log_completed, log_picked_up
+from ..helpers.logs import log_cancelled_by_passenger, log_completed, log_picked_up
 
 # [SEC-M12] statuses that count as "the passenger already has a booking"
 ACTIVE_BOOKING_STATUSES = ['pending', 'accepted', 'in_progress']

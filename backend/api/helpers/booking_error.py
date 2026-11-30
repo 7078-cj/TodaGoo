@@ -1,5 +1,5 @@
 from django.db import transaction as db_transaction
-from ....broadcast import broadcast
+from ..broadcast import broadcast
 
 
 def booking_error(message, user_id, booking, transaction=None):

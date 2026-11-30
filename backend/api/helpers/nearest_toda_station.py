@@ -1,4 +1,4 @@
-from ....api_models.admin_models import TodaStation
+from ..api_models.admin_models import TodaStation
 from django.contrib.gis.db.models.functions import Distance
 
 

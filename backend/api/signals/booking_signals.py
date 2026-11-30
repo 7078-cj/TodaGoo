@@ -5,10 +5,10 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from ..api_models.booking_models import Booking, Rate
 from django.db.models import Avg
-from ..features.booking.utils import assign_driver_sync
+from ..utils.booking_utils import assign_driver_sync
 from ..broadcast import broadcast
 from ..serializers.booking_serializers import BookingSerializer
-from ..features.booking.logs import log_requested, log_rated
+from ..helpers.logs import log_requested, log_rated
 import logging
 logger = logging.getLogger(__name__)
 

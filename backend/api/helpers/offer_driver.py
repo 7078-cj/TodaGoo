@@ -1,7 +1,7 @@
 import time
 from django.core.cache import cache
 from django.db import transaction as db_transaction
-from ....broadcast import broadcast
+from ..broadcast import broadcast
 from .offer_guard import reset_offer_claim
 
 

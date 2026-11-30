@@ -1,7 +1,7 @@
 from django.db import transaction
 
-from ....broadcast import broadcast
-from ....api_models.booking_models import DriverQueue
+from ..broadcast import broadcast
+from ..api_models.booking_models import DriverQueue
 
 PASSENGERS_ONLINE_GROUP = "passengers_online"
 

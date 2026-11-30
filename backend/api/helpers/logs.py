@@ -8,7 +8,7 @@ import logging
 
 from django.db import transaction
 
-from ...api_models.booking_models import BookingLog
+from ..api_models.booking_models import BookingLog
 
 logger = logging.getLogger(__name__)
 Event = BookingLog.Event

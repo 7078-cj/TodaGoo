@@ -8,11 +8,11 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.features.booking.helpers.pickup_proximity import (
+from api.helpers.pickup_proximity import (
     PICKUP_RADIUS_M, distance_to_pickup_m, get_driver_coords, is_near_pickup,
 )
 from api.api_models.booking_models import Booking, DriverQueue, Rate
-from api.features.booking.utils import assign_driver_sync
+from api.utils.booking_utils import assign_driver_sync
 
 from .factories import (
     DROPOFF, FAR_AWAY, PICKUP, idem, make_admin, make_booking, make_driver,
