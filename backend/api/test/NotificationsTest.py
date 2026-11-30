@@ -15,7 +15,7 @@ from api.helpers.driver_availability import (
 from api.helpers.pickup_proximity import PICKUP_RADIUS_M
 from api.api_models.booking_models import Booking, DriverQueue
 from api.api_models.chat_models import Message
-from api.features.notifications import chat_presence
+from api.helpers import chat_presence
 from api.helpers.triggers import (
     notify_booking_accepted, notify_if_driver_nearby, notify_new_message,
 )

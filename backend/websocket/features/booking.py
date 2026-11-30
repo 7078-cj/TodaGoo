@@ -9,7 +9,7 @@ from api.api_models.booking_models import Booking
 from api.serializers.booking_serializers import BookingSerializer
 from api.utils.security  import parse_lat_lng
 from api.helpers.triggers import notify_if_driver_nearby
-from api.features.notifications.chat_presence import set_chat_open, set_chat_closed
+from api.helpers.chat_presence import set_chat_open, set_chat_closed
 
 
 class BookingConsumer(SubprotocolAcceptMixin, AsyncWebsocketConsumer):  # [SEC-H8]
