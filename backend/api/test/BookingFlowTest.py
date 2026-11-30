@@ -467,8 +467,8 @@ class RateTests(BookingBase):
 # ---------------------------------------------------------------------------
 # Driver assignment (assign_driver_sync)
 # ---------------------------------------------------------------------------
-@mock.patch("api.features.booking.helpers.offer_driver.broadcast")
-@mock.patch("api.features.booking.helpers.booking_error.broadcast")
+@mock.patch("api.helpers.offer_driver.broadcast")
+@mock.patch("api.helpers.booking_error.broadcast")
 class DriverAssignmentTests(TestCase):
     def setUp(self):
         cache.clear()

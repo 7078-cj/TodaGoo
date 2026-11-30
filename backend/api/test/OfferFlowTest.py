@@ -28,8 +28,8 @@ accept = DriverConsumer.__dict__["accept_booking"].func
 decline = DriverConsumer.__dict__["decline_booking"].func
 
 
-@mock.patch("api.features.booking.helpers.booking_error.broadcast")
-@mock.patch("api.features.booking.helpers.offer_driver.broadcast")
+@mock.patch("api.helpers.booking_error.broadcast")
+@mock.patch("api.helpers.offer_driver.broadcast")
 class OfferFlowTests(TestCase):
     def setUp(self):
         cache.clear()

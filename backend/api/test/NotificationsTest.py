@@ -44,7 +44,7 @@ class LayerMixin:
         super().setUp()
         cache.clear()
         self.layer = FakeLayer()
-        patcher = mock.patch("api.features.user.utils.get_channel_layer", return_value=self.layer)
+        patcher = mock.patch("api.utils.user_utils.get_channel_layer", return_value=self.layer)
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -97,7 +97,7 @@ class CreateNotificationTests(LayerMixin, TestCase):
         self.assertEqual(self.layer.sent, [])
 
     def test_no_channel_layer_is_a_noop(self):
-        with mock.patch("api.features.user.utils.get_channel_layer", return_value=None):
+        with mock.patch("api.utils.user_utils.get_channel_layer", return_value=None):
             with self.captureOnCommitCallbacks(execute=True) as callbacks:
                 notification = create_notification(self.user, "offline")
         self.assertEqual(callbacks, [])
@@ -261,7 +261,7 @@ class NotificationEndpointTests(LayerMixin, APITestCase):
 # ---------------------------------------------------------------------------
 # Ready-driver count
 # ---------------------------------------------------------------------------
-@mock.patch("api.features.booking.helpers.driver_availability.broadcast")
+@mock.patch("api.helpers.driver_availability.broadcast")
 class DriverAvailabilityTests(APITestCase):
     def setUp(self):
         cache.clear()

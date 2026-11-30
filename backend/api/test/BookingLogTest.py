@@ -51,8 +51,8 @@ class LogTestBase(APITestCase):
         self.driver = make_driver(self.toda, self.station)
         for target in (
             "api.signals.booking_signals.broadcast",
-            "api.features.booking.helpers.offer_driver.broadcast",
-            "api.features.booking.helpers.booking_error.broadcast",
+            "api.helpers.offer_driver.broadcast",
+            "api.helpers.booking_error.broadcast",
             "websocket.features.driver.broadcast",
         ):
             patcher = mock.patch(target, create=True)
@@ -262,7 +262,7 @@ class LogWriteFailureTests(TestCase):
         passenger = make_passenger()
         booking = make_booking(passenger, status=Booking.Status.COMPLETED)
         with mock.patch.object(BookingLog.objects, "create", side_effect=RuntimeError("db hiccup")), \
-                self.assertLogs("api.features.booking.logs", level="ERROR"):
+                self.assertLogs("api.helpers.logs", level="ERROR"):
             self.assertIsNone(log_booking_event(booking, "completed", "Ride completed."))
         # the surrounding transaction is still usable
         booking.status = Booking.Status.CANCELLED
