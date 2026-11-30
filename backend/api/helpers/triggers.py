@@ -1,11 +1,11 @@
 from django.core.cache import cache
 
-from ...helpers.pickup_proximity import is_near_pickup
-from ...api_models.booking_models import Booking
-from ...helpers.logs import log_driver_nearby
-from ...api_models.user_models import Notification
-from ...utils.user_utils import create_notification
-from .chat_presence import is_chat_open
+from .pickup_proximity import is_near_pickup
+from ..api_models.booking_models import Booking
+from .logs import log_driver_nearby
+from ..api_models.user_models import Notification
+from ..utils.user_utils import create_notification
+from ..features.notifications.chat_presence import is_chat_open
 
 DRIVER_NEARBY_FLAG_TIMEOUT = 60 * 60 * 24
 

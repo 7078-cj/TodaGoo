@@ -26,7 +26,7 @@ from ..utils.security import validate_booking_payload, DRIVER_PENDING
 from ..helpers.pickup_proximity import PICKUP_RADIUS_M, distance_to_pickup_m, get_driver_coords
 from django.db import transaction
 from django.db.models import Prefetch
-from ..features.notifications.triggers import notify_booking_cancelled
+from ..helpers.triggers import notify_booking_cancelled
 from ..helpers.logs import log_cancelled_by_passenger, log_completed, log_picked_up
 
 # [SEC-M12] statuses that count as "the passenger already has a booking"

@@ -16,12 +16,12 @@ from api.helpers.pickup_proximity import PICKUP_RADIUS_M
 from api.api_models.booking_models import Booking, DriverQueue
 from api.api_models.chat_models import Message
 from api.features.notifications import chat_presence
-from api.features.notifications.triggers import (
+from api.helpers.triggers import (
     notify_booking_accepted, notify_if_driver_nearby, notify_new_message,
 )
 from api.api_models.reports_models import IncidentReport
 from api.api_models.user_models import Notification
-from backend.api.utils.user_utils import broadcast_notification, create_notification
+from api.utils.user_utils import broadcast_notification, create_notification
 
 from .factories import (
     PICKUP, make_admin, make_booking, make_driver, make_passenger, make_station, make_toda, offset, point,
