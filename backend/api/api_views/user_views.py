@@ -27,8 +27,24 @@ from django.contrib.auth import get_user_model
 from rest_framework.exceptions import AuthenticationFailed
 from ..utils.roles import get_user_role, get_admin_department
 from rest_framework.exceptions import PermissionDenied
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenRefreshView
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.settings import api_settings
 
 User = get_user_model()
+
+
+def ensure_not_blacklisted(user):
+    profile = (
+        getattr(user, 'driver_profile', None)
+        or getattr(user, 'passenger_profile', None)
+    )
+    if profile is not None and profile.status == 'BLACKLISTED':
+        raise PermissionDenied(
+            detail="Your account has been blacklisted. Please contact your TODA administrator.",
+            code="account_blacklisted",
+        )
 
 
 # SimpleRateThrottle, not ScopedRateThrottle: ScopedRateThrottle replaces `scope` with the view's
@@ -81,23 +97,29 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
         return token
 
     def validate(self, attrs):
-        # Authenticates the credentials and sets self.user
         data = super().validate(attrs)
-
-        # Missing reverse one-to-one profiles fall back to None here
-        profile = (
-            getattr(self.user, 'driver_profile', None)
-            or getattr(self.user, 'passenger_profile', None)
-        )
-
-        if profile is not None and profile.status == 'BLACKLISTED':
-            raise PermissionDenied(
-                detail="Your account has been blacklisted. Please contact your TODA administrator.",
-                code="account_blacklisted",
-            )
-
+        ensure_not_blacklisted(self.user)
         return data
 
+class MyTokenRefreshSerializer(TokenRefreshSerializer):
+    def validate(self, attrs):
+        # Check the user BEFORE super(), so a rotated refresh token
+        # isn't issued to a blacklisted account
+        refresh = RefreshToken(attrs['refresh'])
+        try:
+            user = User.objects.get(pk=refresh[api_settings.USER_ID_CLAIM])
+        except User.DoesNotExist:
+            raise AuthenticationFailed("User not found", code="user_not_found")
+
+        ensure_not_blacklisted(user)
+        data = super().validate(attrs)
+
+        # Rebuild the access token so claims (role, verified, ...) are current
+        data['access'] = str(MyTokenObtainPairSerializer.get_token(user).access_token)
+        return data
+    
+class MyTokenRefreshView(TokenRefreshView):
+    serializer_class = MyTokenRefreshSerializer
 
 class MyTokenObtainPairView(TokenObtainPairView):
     permission_classes = [AllowAny]  # [SEC-H5] login is public
