@@ -148,7 +148,7 @@ class IncidentReportTests(ParticipantsBase):
     def test_passenger_files_report(self, _layer):
         res = self.report(self.passenger.user)
         self.assertEqual(res.status_code, status.HTTP_201_CREATED, res.data)
-        self.assertEqual(res.data["status"], "open")
+        self.assertEqual(res.data["status"], "pending")
         self.assertEqual(res.data["reported_by"], self.passenger.user.id)
         self.assertEqual(res.data["location"], PICKUP)
 
@@ -236,8 +236,8 @@ class IncidentReportTests(ParticipantsBase):
         self.assertEqual(res.data["status"], "relayed_to_mdrrmo")
         report = IncidentReport.objects.get(id=report_id)
         self.assertEqual(report.status, "relayed_to_mdrrmo")
-        self.assertEqual(report.get_status_display(), "Relayed to MDRRMO")
-        self.assertIsNone(report.resolved_at)  # relayed is still open
+        self.assertEqual(report.get_status_display(), "Escalated to MDRRMO")
+        self.assertIsNone(report.resolved_at)  # escalated is not closed
 
     def test_reporter_cannot_relay_report(self, _layer):
         report_id = self.report(self.passenger.user).data["id"]
@@ -245,7 +245,7 @@ class IncidentReportTests(ParticipantsBase):
             reverse(REPORT_DETAIL, args=[report_id]), {"status": "relayed_to_mdrrmo"}, format="json", **idem()
         )
         self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertEqual(IncidentReport.objects.get(id=report_id).status, "open")
+        self.assertEqual(IncidentReport.objects.get(id=report_id).status, "pending")
 
     def test_unknown_status_is_refused(self, _layer):
         report_id = self.report(self.passenger.user).data["id"]
@@ -318,7 +318,8 @@ class IncidentReportResolutionTests(ParticipantsBase):
 
     def test_reopening_clears_resolved_time(self, _layer):
         self.update({"status": "resolved"})
-        self.update({"status": "open"})
+        res = self.update({"status": "pending"})
+        self.assertEqual(res.status_code, status.HTTP_200_OK, res.data)
         self.assertIsNone(self.reporters_view()["resolved_at"])
 
     def test_resolved_then_dismissed_keeps_first_time(self, _layer):
@@ -459,7 +460,7 @@ class ReportNotificationLinkTests(ParticipantsBase):
 
     def test_reopening_does_not_notify(self, _layer):
         self.set_status("resolved")
-        self.set_status("open")
+        self.assertEqual(self.set_status("pending").status_code, status.HTTP_200_OK)
         self.assertEqual(len(self.notifications(self.passenger.user, "report_update")), 1)
 
     def test_reported_person_is_not_told_about_status(self, _layer):
