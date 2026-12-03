@@ -24,9 +24,12 @@ from rest_framework import status
 from django.db.models import Count, Exists, F, IntegerField, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 
+COUNTED_STATUSES = ["resolved", IncidentReport.RELAYED_TO_MDRRMO]
+
 reports_against = IncidentReport.objects.filter(
     booking__passenger__user=OuterRef("pk"),
     reported_by=F("booking__driver__user"),
+    status__in=COUNTED_STATUSES
 )
 
 
@@ -53,6 +56,7 @@ class PassengerListCreateView(ListCreateAPIView):
                 IncidentReport.objects.filter(
                     booking__passenger__user=OuterRef("pk"),
                     verdict="passenger_fault",
+                    status__in=COUNTED_STATUSES,
                 )
             )
         )

@@ -29,9 +29,12 @@ from django.db.models import Count, Sum, Exists, F, IntegerField, OuterRef, Subq
 from django.db.models.functions import Coalesce
 from ..api_models.reports_models import IncidentReport
 
+COUNTED_STATUSES = ["resolved", IncidentReport.RELAYED_TO_MDRRMO]
+
 reports_against_driver = IncidentReport.objects.filter(
     booking__driver__user=OuterRef("pk"),
     reported_by=F("booking__passenger__user"),
+    status__in=COUNTED_STATUSES
 )
 
 
@@ -61,6 +64,7 @@ class DriverListCreateView(ListCreateAPIView):
                 IncidentReport.objects.filter(
                     booking__driver__user=OuterRef("pk"),
                     verdict="driver_fault",
+                    status__in=COUNTED_STATUSES,
                 )
             ),
         )
