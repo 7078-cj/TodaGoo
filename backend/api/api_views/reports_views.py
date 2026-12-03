@@ -161,7 +161,7 @@ class IncidentReportRetrieveUpdateView(IdempotentAPIView, RetrieveUpdateAPIView)
     )
 
     # resolution: the admin's note shown to the reporter in the app's report details
-    ALLOWED_UPDATE_FIELDS = {"status", "resolution", "severity"}
+    ALLOWED_UPDATE_FIELDS = {"status", "resolution", "severity", "verdict"}
 
     def get_serializer_class(self):
         if self.request.method in ("PUT", "PATCH"):

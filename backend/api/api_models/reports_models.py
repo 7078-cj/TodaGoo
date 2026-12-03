@@ -43,6 +43,13 @@ class IncidentReport(models.Model):
         ("dismissed", "Dismissed"),
     ]
 
+    VERDICT_CHOICES = [
+        ("driver_fault", "Driver at fault"),
+        ("passenger_fault", "Passenger at fault"),
+        ("no_fault", "No one at fault"),
+        ("undetermined", "Undetermined"),
+    ]
+
     booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="incident_reports")
     reported_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     location = geomodels.PointField(geography=True)
@@ -69,6 +76,11 @@ class IncidentReport(models.Model):
     resolution = models.TextField(blank=True, default="")
     # when the report was resolved / dismissed (cleared if it's reopened); set by the status update
     resolved_at = models.DateTimeField(null=True, blank=True)
+    verdict = models.CharField(
+        max_length=20,
+        choices=VERDICT_CHOICES,
+        default="undetermined",
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
