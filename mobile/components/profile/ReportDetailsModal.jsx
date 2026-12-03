@@ -9,6 +9,13 @@ import { TappablePhoto } from '../PhotoViewer'
 import { HERO_GREEN } from './ProfileHero'
 import AutoAttachedInfo, { InfoRow as Row } from '../reports/AutoAttachedInfo'
 
+const VERDICT_LABELS = {
+    driver_fault: "Driver at fault",
+    passenger_fault: "Passenger at fault",
+    no_fault: "No one at fault",
+    undetermined: "Undetermined",
+}
+
 function SectionTitle({ children }) {
     return <Text style={{ fontSize: 15, fontWeight: "600", color: colors.dark, marginTop: 20, marginBottom: 4 }}>{children}</Text>
 }
@@ -32,7 +39,16 @@ export default function ReportDetailsModal({ report, onClose }) {
     const tags = (report.tags ?? []).map((key) => REPORT_TAGS.find((t) => t.key === key)?.label ?? key)
     const evidence = report.evidence ?? []
     const status = REPORT_STATUSES.find((s) => s.status === report.status)
-    const closedLabel = report.status === "dismissed" ? "Dismissed" : "Resolved"
+    const isClosed = report.status === "resolved" || report.status === "dismissed"
+    const isEscalated = report.status === "relayed_to_mdrrmo"
+    const closedLabel = report.status === "dismissed" ? "Dismissed:" : "Resolved:"
+    const showClosedDate = isClosed && !!report.resolved_at
+
+    const resolutionPlaceholder = isClosed
+        ? "No resolution note was added."
+        : isEscalated
+            ? "This report was escalated to MDRRMO."
+            : "Not resolved yet."
 
     return (
         <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
@@ -87,11 +103,11 @@ export default function ReportDetailsModal({ report, onClose }) {
 
                         <SectionTitle>TIMELINE</SectionTitle>
                         <Row label="Submitted:" value={formatDate(report.created_at)} />
-                        <Row
-                            label={report.resolved_at ? `${closedLabel}:` : "Status:"}
-                            value={report.resolved_at ? formatDate(report.resolved_at) : status?.label ?? report.status}
-                            last
-                        />
+                        <Row label="Status:" value={status?.label ?? report.status} last={!showClosedDate && !isClosed} />
+                        {showClosedDate && <Row label={closedLabel} value={formatDate(report.resolved_at)} />}
+                        {isClosed && (
+                            <Row label="Verdict:" value={VERDICT_LABELS[report.verdict] ?? "Undetermined"} last />
+                        )}
 
                         <TextBox
                             title="WHAT HAPPENED"
@@ -103,7 +119,7 @@ export default function ReportDetailsModal({ report, onClose }) {
                         <TextBox
                             title="Resolution"
                             text={report.resolution}
-                            placeholder={report.resolved_at ? "No resolution note was added." : "Not resolved yet."}
+                            placeholder={resolutionPlaceholder}
                             backgroundColor="#DFF3DC"
                             borderColor="#B7DDB0"
                         />

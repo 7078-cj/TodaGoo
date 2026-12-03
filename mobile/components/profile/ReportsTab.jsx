@@ -98,8 +98,7 @@ export default function ReportsTab() {
         let cancelled = false
         ;(async () => {
             try {
-                const report =
-                    (reports ?? []).find((r) => r.id === reportRequest.reportId) ?? (await getReport(reportRequest.reportId))
+                const report = await getReport(reportRequest.reportId)
                 if (!cancelled) setSelected(report)
             } catch (err) {
                 if (!cancelled) {
@@ -111,7 +110,7 @@ export default function ReportsTab() {
         return () => {
             cancelled = true
         }
-    }, [reportRequest, reports])
+    }, [reportRequest])
 
     const closeReport = () => {
         setSelected(null)
@@ -139,7 +138,7 @@ export default function ReportsTab() {
     )
 
     return (
-        <View style={{ padding: 16 }}>
+        <View style={{ flex: 1, marginLeft: 10, marginRight: 8 }}>
             <FilterPills value={filter} onChange={setFilter} />
 
             {reports === null && !error ? (
