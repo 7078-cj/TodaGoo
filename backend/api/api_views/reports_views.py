@@ -118,6 +118,13 @@ class IncidentReportListCreateView(IdempotentAPIView, ListCreateAPIView):
                 raise ValidationError({"severity": f"Must be one of {list(valid_severities)}."})
             qs = qs.filter(severity=severity)
 
+        verdict = params.get("verdict")
+        if verdict:
+            valid_verdicts = dict(IncidentReport.VERDICT_CHOICES)
+            if verdict not in valid_verdicts:
+                raise ValidationError({"verdict": f"Must be one of {list(valid_verdicts)}."})
+            qs = qs.filter(verdict=verdict)
+
         # Single-day filter (YYYY-MM-DD), matched against created_at in the
         # project's TIME_ZONE. Range filtering still goes through
         # apply_date_range_filter below.

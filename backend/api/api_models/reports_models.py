@@ -34,12 +34,14 @@ class IncidentReport(models.Model):
         ("severe", "Severe"),
     ]
 
-    # relayed_to_mdrrmo: a TODA admin passed the report on to MDRRMO; still open (not resolved_at)
+        # relayed_to_mdrrmo: escalated to MDRRMO; not counted as closed (no resolved_at)
     RELAYED_TO_MDRRMO = "relayed_to_mdrrmo"
     STATUS_CHOICES = [
-        ("open", "Open"),
-        (RELAYED_TO_MDRRMO, "Relayed to MDRRMO"),
+        ("pending", "Pending"),
+        ("ongoing", "Ongoing"),
+        ("under_review", "Under Review"),
         ("resolved", "Resolved"),
+        (RELAYED_TO_MDRRMO, "Escalated to MDRRMO"),
         ("dismissed", "Dismissed"),
     ]
 
@@ -70,7 +72,7 @@ class IncidentReport(models.Model):
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
-        default="open",
+        default="pending",
     )
     # set by the admin when closing the report; shown to the reporter in the app
     resolution = models.TextField(blank=True, default="")

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from 'react'
 import { useSelector } from "react-redux"
 import reportListener from '../listener/reportListener'
@@ -8,6 +7,7 @@ import IncidentReportModal from '../components/IncidentReport/IncidentReportModa
 import MapComponent from '../components/MapComponent'
 import Pagination from '../components/Pagination'
 import { REPORT_STATUSES } from '../constants/reportStatuses'
+import { SEVERITY_CHOICES, VERDICT_CHOICES } from '../constants/reportChoices'
 import colors from '../constants/colors'
 
 const PAGE_SIZE = 10
@@ -22,17 +22,12 @@ const INCIDENT_TYPES = [
     { value: "others", label: "Others" },
 ]
 
-const SEVERITIES = [
-    { value: "minor", label: "Minor" },
-    { value: "moderate", label: "Moderate" },
-    { value: "severe", label: "Severe" },
-]
-
 const EMPTY_FILTERS = {
     date: "",
     incident_types: "",
     severity: "",
     status: "",
+    verdict: "",
 }
 
 const controlClass = "h-10 rounded-lg border bg-white px-3 text-sm"
@@ -56,6 +51,9 @@ export default function IncidentReports() {
     const [filters, setFilters] = useState(EMPTY_FILTERS)
 
     const user = useSelector((state) => state.auth.user)
+
+    // Only TODA admins can update reports
+    const canUpdate = user?.department === "TODA"
 
     const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE))
 
@@ -119,20 +117,16 @@ export default function IncidentReports() {
         setReports
     )
 
-    // Update report after status changes
-    const handleStatusUpdated = (updatedReport) => {
+    // Update report after status, severity or verdict changes
+    const handleReportUpdated = (updatedReport) => {
         setReports((prev) =>
             prev.map((report) =>
-                report.id === updatedReport.id
-                    ? updatedReport
-                    : report
+                report.id === updatedReport.id ? updatedReport : report
             )
         )
 
         setSelectedReport((prev) =>
-            prev && prev.id === updatedReport.id
-                ? updatedReport
-                : prev
+            prev && prev.id === updatedReport.id ? updatedReport : prev
         )
     }
 
@@ -146,9 +140,6 @@ export default function IncidentReports() {
         setFocusedId(report.id)
         setSelectedReport(report)
     }
-
-    // Only TODA admins can update report statuses
-    const canUpdateReport = () => user?.department === "TODA"
 
     // Handle filter changes
     const setDraft = (key) => (e) => {
@@ -177,9 +168,7 @@ export default function IncidentReports() {
     )
 
     // Focused report location
-    const focusedReport = reports.find(
-        (report) => report.id === focusedId
-    )
+    const focusedReport = reports.find((report) => report.id === focusedId)
 
     const mapLocation = focusedReport?.location
         ? {
@@ -195,10 +184,7 @@ export default function IncidentReports() {
             style={{ backgroundColor: colors.background }}
         >
             <div className="flex items-center justify-between gap-3">
-                <h2
-                    className="text-2xl font-bold"
-                    style={{ color: colors.text }}
-                >
+                <h2 className="text-2xl font-bold" style={{ color: colors.text }}>
                     Incident Reports
                 </h2>
 
@@ -213,7 +199,6 @@ export default function IncidentReports() {
             <div className="flex flex-wrap items-end gap-3">
                 <label className="flex flex-col text-[11px] text-gray-400">
                     Select a date
-
                     <input
                         type="date"
                         value={draftFilters.date}
@@ -230,12 +215,8 @@ export default function IncidentReports() {
                     style={controlStyle}
                 >
                     <option value="">All Types</option>
-
                     {INCIDENT_TYPES.map((type) => (
-                        <option
-                            key={type.value}
-                            value={type.value}
-                        >
+                        <option key={type.value} value={type.value}>
                             {type.label}
                         </option>
                     ))}
@@ -248,12 +229,8 @@ export default function IncidentReports() {
                     style={controlStyle}
                 >
                     <option value="">All Severity</option>
-
-                    {SEVERITIES.map((severity) => (
-                        <option
-                            key={severity.value}
-                            value={severity.value}
-                        >
+                    {SEVERITY_CHOICES.map((severity) => (
+                        <option key={severity.value} value={severity.value}>
                             {severity.label}
                         </option>
                     ))}
@@ -266,13 +243,23 @@ export default function IncidentReports() {
                     style={controlStyle}
                 >
                     <option value="">All Status</option>
-
                     {REPORT_STATUSES.map((status) => (
-                        <option
-                            key={status.value}
-                            value={status.value}
-                        >
+                        <option key={status.value} value={status.value}>
                             {status.label}
+                        </option>
+                    ))}
+                </select>
+
+                <select
+                    value={draftFilters.verdict}
+                    onChange={setDraft("verdict")}
+                    className={controlClass}
+                    style={controlStyle}
+                >
+                    <option value="">All Verdicts</option>
+                    {VERDICT_CHOICES.map((verdict) => (
+                        <option key={verdict.value} value={verdict.value}>
+                            {verdict.label}
                         </option>
                     ))}
                 </select>
@@ -291,17 +278,11 @@ export default function IncidentReports() {
                 {/* Incident Reports List */}
                 <div className="space-y-3 lg:col-span-3">
                     {loading ? (
-                        <p className="text-gray-500">
-                            Loading incident reports...
-                        </p>
+                        <p className="text-gray-500">Loading incident reports...</p>
                     ) : error ? (
-                        <p className="text-red-500">
-                            Failed to load incident reports.
-                        </p>
+                        <p className="text-red-500">Failed to load incident reports.</p>
                     ) : reports.length === 0 ? (
-                        <p className="text-gray-500">
-                            No incident reports found.
-                        </p>
+                        <p className="text-gray-500">No incident reports found.</p>
                     ) : (
                         <>
                             {reports.map((report) => (
@@ -309,8 +290,6 @@ export default function IncidentReports() {
                                     key={report.id}
                                     report={report}
                                     selected={report.id === focusedId}
-                                    canUpdateStatus={canUpdateReport(report)}
-                                    onStatusUpdated={handleStatusUpdated}
                                     onViewDetails={handleViewDetails}
                                 />
                             ))}
@@ -343,10 +322,7 @@ export default function IncidentReports() {
                     </h3>
 
                     <div className="h-[420px]">
-                        <MapComponent
-                            Markers={markers}
-                            location={mapLocation}
-                        />
+                        <MapComponent Markers={markers} location={mapLocation} />
                     </div>
                 </div>
             </div>
@@ -355,6 +331,8 @@ export default function IncidentReports() {
             <IncidentReportModal
                 report={selectedReport}
                 onClose={() => setSelectedReport(null)}
+                canUpdate={canUpdate}
+                onUpdated={handleReportUpdated}
             />
         </div>
     )

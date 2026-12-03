@@ -1,23 +1,8 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { AlertTriangle, FileText, PackageSearch, CircleAlert } from 'lucide-react'
-import {
-    updateIncidentReportsStatus,
-    updateIncidentReportsSeverity,
-} from '../../api/incident_reports';
-import { REPORT_STATUSES, reportStatusLabel, reportStatusStyle } from '../../constants/reportStatuses';
+import { reportStatusLabel, reportStatusStyle } from '../../constants/reportStatuses';
+import { SEVERITY_STYLES, VERDICT_STYLES, verdictLabel } from '../../constants/reportChoices';
 import colors from '../../constants/colors'; // adjust path
-
-const SEVERITY_STYLES = {
-    severe: 'bg-orange-50 text-orange-700 ring-orange-300',
-    moderate: 'bg-blue-50 text-blue-700 ring-blue-300',
-    minor: 'bg-gray-50 text-gray-600 ring-gray-300',
-}
-
-const SEVERITY_CHOICES = [
-    { value: 'minor', label: 'Minor' },
-    { value: 'moderate', label: 'Moderate' },
-    { value: 'severe', label: 'Severe' },
-]
 
 // Icon + tint per incident type. Adjust the keys to match your incident_types values.
 function typeIcon(type = "") {
@@ -45,53 +30,11 @@ const Pill = ({ className = "", children }) => (
     </span>
 )
 
-export default function IncidentReportCard({ report, selected, canUpdateStatus, onStatusUpdated, onViewDetails }) {
-    const [updating, setUpdating] = useState(false)
-    const [error, setError] = useState(null)
-
+export default function IncidentReportCard({ report, selected, onViewDetails }) {
     const { Icon, color, bg } = typeIcon(report.incident_types)
     const tags = report.tags ?? []
     const severity = report.severity?.toLowerCase() ?? ""
-
-    // The PATCH response only returns the restricted fields
-    // (id, status, resolution, resolved_at, severity), so merge it into the
-    // existing report instead of replacing it.
-    const applyUpdate = (res, fallback) => {
-        const data = res?.data ?? res
-        onStatusUpdated({ ...report, ...fallback, ...(data && typeof data === "object" ? data : {}) })
-    }
-
-    const handleStatusChange = async (e) => {
-        const newStatus = e.target.value
-        if (newStatus === report.status) return
-
-        setUpdating(true)
-        setError(null)
-        try {
-            const res = await updateIncidentReportsStatus(report.id, newStatus)
-            applyUpdate(res, { status: newStatus })
-        } catch {
-            setError("Failed to update status.")
-        } finally {
-            setUpdating(false)
-        }
-    }
-
-    const handleSeverityChange = async (e) => {
-        const newSeverity = e.target.value
-        if (!newSeverity || newSeverity === severity) return
-
-        setUpdating(true)
-        setError(null)
-        try {
-            const res = await updateIncidentReportsSeverity(report.id, newSeverity)
-            applyUpdate(res, { severity: newSeverity })
-        } catch {
-            setError("Failed to update severity.")
-        } finally {
-            setUpdating(false)
-        }
-    }
+    const verdict = report.verdict ?? "undetermined"
 
     return (
         <div
@@ -132,59 +75,21 @@ export default function IncidentReportCard({ report, selected, canUpdateStatus, 
                         ))}
                     </div>
                 )}
-                {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
             </div>
 
-            {/* Severity + status */}
-            <div className="flex shrink-0 items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                {canUpdateStatus ? (
-                    <select
-                        value={severity}
-                        onChange={handleSeverityChange}
-                        disabled={updating}
-                        aria-label="Severity"
-                        className="rounded-full border py-0.5 pl-2 pr-6 text-[11px] disabled:opacity-50"
-                        style={{ borderColor: colors.border, color: colors.dark }}
-                    >
-                        {!severity && (
-                            <option value="" disabled>
-                                Set severity
-                            </option>
-                        )}
-                        {SEVERITY_CHOICES.map((choice) => (
-                            <option key={choice.value} value={choice.value}>
-                                {choice.label}
-                            </option>
-                        ))}
-                    </select>
-                ) : (
-                    severity && (
-                        <Pill className={SEVERITY_STYLES[severity] ?? SEVERITY_STYLES.minor}>
-                            {titleCase(severity)}
-                        </Pill>
-                    )
-                )}
-
-                {canUpdateStatus ? (
-                    <select
-                        value={report.status}
-                        onChange={handleStatusChange}
-                        disabled={updating}
-                        aria-label="Status"
-                        className="rounded-full border py-0.5 pl-2 pr-6 text-[11px] disabled:opacity-50"
-                        style={{ borderColor: colors.border, color: colors.dark }}
-                    >
-                        {REPORT_STATUSES.map((choice) => (
-                            <option key={choice.value} value={choice.value}>
-                                {choice.label}
-                            </option>
-                        ))}
-                    </select>
-                ) : (
-                    <Pill className={reportStatusStyle(report.status)}>
-                        {reportStatusLabel(report.status)}
+            {/* Severity, verdict, status */}
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                {severity && (
+                    <Pill className={SEVERITY_STYLES[severity] ?? SEVERITY_STYLES.minor}>
+                        {titleCase(severity)}
                     </Pill>
                 )}
+                <Pill className={VERDICT_STYLES[verdict] ?? VERDICT_STYLES.undetermined}>
+                    {verdictLabel(verdict)}
+                </Pill>
+                <Pill className={reportStatusStyle(report.status)}>
+                    {reportStatusLabel(report.status)}
+                </Pill>
             </div>
         </div>
     )
