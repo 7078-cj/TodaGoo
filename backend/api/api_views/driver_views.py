@@ -28,27 +28,9 @@ from ..utils.distance import PH_TZ
 from django.db.models import Count, Sum, Exists, F, IntegerField, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from ..api_models.reports_models import IncidentReport
-
-COUNTED_STATUSES = ["resolved", IncidentReport.RELAYED_TO_MDRRMO]
-
-reports_against_driver = IncidentReport.objects.filter(
-    booking__driver__user=OuterRef("pk"),
-    reported_by=F("booking__passenger__user"),
-    status__in=COUNTED_STATUSES
-)
+from ..helpers.report_counts import report_counts_of_driver, reports_against_driver, COUNTED_STATUSES
 
 
-def _count_reports(reports):
-    return Coalesce(
-        Subquery(
-            reports.order_by()  # drop Meta ordering so the grouping works
-            .values("booking__driver")
-            .annotate(total=Count("id"))
-            .values("total"),
-            output_field=IntegerField(),
-        ),
-        0,
-    )
 
 class DriverListCreateView(ListCreateAPIView):
     queryset = (
@@ -59,8 +41,8 @@ class DriverListCreateView(ListCreateAPIView):
             "driver_profile__toda_station"
         )
         .annotate(
-            reports_count=_count_reports(reports_against_driver),
-            driver_fault_count=_count_reports(
+            reports_count=report_counts_of_driver(reports_against_driver),
+            driver_fault_count=report_counts_of_driver(
                 IncidentReport.objects.filter(
                     booking__driver__user=OuterRef("pk"),
                     verdict="driver_fault",

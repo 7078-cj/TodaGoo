@@ -21,38 +21,20 @@ from ..utils.otp import (
 )
 from ..api_models.user_models import Passenger
 from rest_framework import status
-from django.db.models import Count, Exists, F, IntegerField, OuterRef, Subquery
-from django.db.models.functions import Coalesce
+from django.db.models import Exists,OuterRef
 
-COUNTED_STATUSES = ["resolved", IncidentReport.RELAYED_TO_MDRRMO]
-
-reports_against = IncidentReport.objects.filter(
-    booking__passenger__user=OuterRef("pk"),
-    reported_by=F("booking__driver__user"),
-    status__in=COUNTED_STATUSES
-)
+from ..helpers.report_counts import report_counts_of_passenger, reports_against_passenger, COUNTED_STATUSES
 
 
-def count_of(reports):
-    return Coalesce(
-        Subquery(
-            reports.order_by()  # drop Meta ordering so the grouping works
-            .values("booking__passenger")
-            .annotate(total=Count("id"))
-            .values("total"),
-            output_field=IntegerField(),
-        ),
-        0,
-    )
 
 class PassengerListCreateView(ListCreateAPIView):
     queryset = (
         User.objects.filter(passenger_profile__isnull=False)
-        .filter(Exists(reports_against.filter(verdict="passenger_fault")))
+        .filter(Exists(reports_against_passenger.filter(verdict="passenger_fault")))
         .select_related("passenger_profile")
         .annotate(
-            reports_count=count_of(reports_against),
-            passenger_fault_count=count_of(
+            reports_count=report_counts_of_passenger(reports_against_passenger),
+            passenger_fault_count=report_counts_of_passenger(
                 IncidentReport.objects.filter(
                     booking__passenger__user=OuterRef("pk"),
                     verdict="passenger_fault",
