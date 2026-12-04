@@ -187,6 +187,7 @@ SIMPLE_JWT = {
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    "api.helpers.current_request.CurrentRequestMiddleware",
     # [SEC-L1] CorsMiddleware must run before CommonMiddleware so CORS headers
     # are added to every response (including CommonMiddleware redirects).
     'corsheaders.middleware.CorsMiddleware',

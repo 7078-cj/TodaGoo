@@ -12,6 +12,7 @@ class Archive(models.Model):
         ("incident_report", "Incident Report"),
         ("boundaries", "Boundaries"),
         ("toda_station", "TODA Station"),
+        ("booking_settings", "Booking Settings"),
     ]
 
     # archive type -> model name in the "api" app
@@ -22,7 +23,9 @@ class Archive(models.Model):
         "incident_report": "incidentreport",
         "boundaries": "toda",
         "toda_station": "todastation",
+        "booking_settings": "bookingsettings",
     }
+    ACTION_CHOICES = [("update", "Updated"), ("delete", "Deleted")]
 
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
@@ -36,6 +39,9 @@ class Archive(models.Model):
     foreign_id = models.PositiveIntegerField()
     target = GenericForeignKey("content_type", "foreign_id")
     data = models.JSONField(default=dict, blank=True)
+
+
+    action = models.CharField(max_length=10, choices=ACTION_CHOICES, default="delete")
 
     class Meta:
         indexes = [models.Index(fields=["content_type", "foreign_id"])]

@@ -3,13 +3,11 @@ import json
 from rest_framework import serializers
 from rest_framework.renderers import JSONRenderer
 
-from ..api_models.admin_models import Toda, TodaStation
+from ..api_models.admin_models import Toda, BookingSettings
 from ..api_models.archives_models import Archive  # adjust to your filename
-from ..api_models.booking_models import Booking
 from ..api_models.reports_models import IncidentReport
 from ..api_models.user_models import Driver, Passenger
-from .admin_serializers import TodaReadSerializer, TodaStationSerializer  # adjust filename
-from .booking_serializers import BookingSerializer
+from .admin_serializers import BookingSettingSerializer, TodaReadSerializer # adjust filename
 from .driver_serializers import DriverReadSerializer
 from .passenger_serializers import PassengerReadSerializer
 from .reports_serializers import IncidentReportSerializer
@@ -32,14 +30,13 @@ class PassengerArchiveSerializer(PassengerReadSerializer):
 
 # model -> (archive type, serializer, display name)
 ARCHIVERS = {
+    IncidentReport: ("incident_report", IncidentReportSerializer, lambda o: f"Incident #{o.pk}"),
+    Toda: ("boundaries", TodaReadSerializer, lambda o: o.name),
+    BookingSettings: ("booking_settings", BookingSettingSerializer, lambda o: "Booking settings"),
     Driver: ("driver", DriverArchiveSerializer,
                 lambda o: o.user.get_full_name() or o.user.username),
     Passenger: ("passenger", PassengerArchiveSerializer,
                 lambda o: o.user.get_full_name() or o.user.username),
-    Booking: ("booking", BookingSerializer, lambda o: f"Booking #{o.pk}"),
-    IncidentReport: ("incident_report", IncidentReportSerializer, lambda o: f"Incident #{o.pk}"),
-    Toda: ("boundaries", TodaReadSerializer, lambda o: o.name),
-    TodaStation: ("toda_station", TodaStationSerializer, lambda o: o.name),
 }
 
 
