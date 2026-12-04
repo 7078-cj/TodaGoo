@@ -21,3 +21,6 @@ def changed_by_admin():
     # read the user late: DRF authenticates inside the view
     user = getattr(_request.get(), "user", None)
     return bool(user and user.is_authenticated and is_toda_admin(user))
+
+def current_user():
+    return getattr(_request.get(), "user", None)
