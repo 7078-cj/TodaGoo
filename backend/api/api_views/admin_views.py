@@ -6,7 +6,7 @@ from django.db.models import Count, Q, Sum
 from django.db.models.functions import ExtractHour, TruncDate
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework import viewsets, permissions
-from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView, ListAPIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
@@ -29,6 +29,8 @@ from django.utils import timezone
 from ..api_models.booking_models import Booking
 from ..api_models.reports_models import IncidentReport
 from ..api_models.user_models import Driver
+from ..api_models.archives_models import Archive
+from ..serializers.archive_serializers import ArchiveSerializer
 
 
 CACHE_TTL = 60 * 15  # 15 minutes — adjust based on how often boundaries/stations actually change
@@ -502,3 +504,12 @@ def dashboard_overview_view(request):
         'trips_by_status': trips_by_status,
         'earnings_by_toda': earnings_by_toda,
     })
+
+class ArchiveListView(ListAPIView):
+    permission_classes = [IsAuthenticated, TodaAdminPermission]
+    serializer_class = ArchiveSerializer
+    pagination_class = StandardPagination
+
+    def get_queryset(self):
+        queryset = Archive.objects.all().order_by('-created_at')
+        return queryset
