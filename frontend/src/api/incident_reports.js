@@ -30,3 +30,9 @@ export async function updateIncidentReportsResolution(reportId, resolution) {
     const response = await patchRequest(`reports/${reportId}/`, { resolution }, access);
     return response;
 }
+
+export async function getArchives(params) {
+    const access = Cookie.get("access");
+    const response = await getRequest(`admin/archives/?${new URLSearchParams(params).toString()}`, access);
+    return response;
+}
