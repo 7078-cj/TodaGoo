@@ -389,7 +389,7 @@ WS_ALLOW_QUERY_TOKEN = env.bool("WS_ALLOW_QUERY_TOKEN", default=False)  # legacy
 PASSWORD_CHANGE_VERIFIER = env.str("PASSWORD_CHANGE_VERIFIER", default="current_password")
 
 # [SEC-H6] New drivers start as PENDING until a TODA admin approves them
-DRIVER_SIGNUP_REQUIRES_APPROVAL = env.bool("DRIVER_SIGNUP_REQUIRES_APPROVAL", default=True)
+DRIVER_SIGNUP_REQUIRES_APPROVAL = env.bool("DRIVER_SIGNUP_REQUIRES_APPROVAL", default=False)
 
 # [SEC-H9] Upload limits
 MAX_UPLOAD_SIZE_MB = env.int("MAX_UPLOAD_SIZE_MB", default=5)
