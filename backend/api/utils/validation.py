@@ -7,8 +7,12 @@ import re
 class UserValidationMixin:
     """
     Reusable validation for serializers that include
-    'username', 'email', and/or 'password' fields on the User model.
+    'username', 'first_name', 'last_name', 'email', and/or 'password'
+    fields on the User model.
     """
+
+    NAME_MIN_LENGTH = 2
+    NAME_MAX_LENGTH = 50
 
     def validate_username(self, value):
         qs = User.objects.filter(username__iexact=value)
@@ -21,6 +25,24 @@ class UserValidationMixin:
     def validate_password(self, value):
         validate_password(value)
         return value
+
+    def _validate_name_length(self, value, label):
+        value = value.strip()
+        if len(value) < self.NAME_MIN_LENGTH:
+            raise serializers.ValidationError(
+                f"{label} must be at least {self.NAME_MIN_LENGTH} characters long."
+            )
+        if len(value) > self.NAME_MAX_LENGTH:
+            raise serializers.ValidationError(
+                f"{label} must not exceed {self.NAME_MAX_LENGTH} characters."
+            )
+        return value
+
+    def validate_first_name(self, value):
+        return self._validate_name_length(value, "First name")
+
+    def validate_last_name(self, value):
+        return self._validate_name_length(value, "Last name")
 
 class PassengerValidationMixin:
 
