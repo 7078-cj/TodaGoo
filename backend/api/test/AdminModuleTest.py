@@ -76,7 +76,8 @@ def make_station(toda, name="Station 1", lng=121.05, lat=14.55):
     )
 
 
-def register(toda, toda_number, plate="ABC-111", driver_name="Juan Dela Cruz", when=None):
+# Plates must follow the ABC-1234 format (three letters, hyphen, four digits)
+def register(toda, toda_number, plate="ABC-1111", driver_name="Juan Dela Cruz", when=None):
     return RegisteredToda.objects.create(
         toda=toda,
         toda_number=toda_number,
@@ -142,7 +143,7 @@ class BoundaryListCreateTests(TodaBase):
         data.update(overrides)
         return data
 
- # ----- permissions -----
+    # ----- permissions -----
     def test_anonymous_cannot_list(self):
         self.assertIn(self.client.get(self.url).status_code, DENIED)
 
@@ -348,11 +349,11 @@ class RegisteredTodaListCreateTests(TodaBase):
         super().setUp()
         self.url = reverse(TODA_LIST)
         self.r1 = register(
-            self.toda_a, "01-001", "ABC-111", "Juan Dela Cruz",
+            self.toda_a, "01-001", "ABC-1111", "Juan Dela Cruz",
             when=timezone.make_aware(datetime(2024, 1, 15, 9, 0)),
         )
         self.r2 = register(
-            self.toda_b, "02-002", "XYZ-222", "Maria Santos",
+            self.toda_b, "02-002", "XYZ-2222", "Maria Santos",
             when=timezone.make_aware(datetime(2024, 2, 20, 9, 0)),
         )
 
@@ -360,7 +361,7 @@ class RegisteredTodaListCreateTests(TodaBase):
         data = {
             "toda_number": "01-050",
             "driver_name": "Pedro Penduko",
-            "vehicle_plate": "NEW-333",
+            "vehicle_plate": "NEW-3333",
             "registration_date": "2024-03-01T08:00:00Z",
         }
         data.update(overrides)
@@ -501,9 +502,9 @@ class RegisteredTodaExcelUploadTests(TodaBase):
 
     def rows(self):
         return [
-            ["01-101", "AAA-001", "Driver One", datetime(2024, 1, 10, 8, 0), "Toda A"],
-            ["01-102", "AAA-002", "Driver Two", datetime(2024, 1, 11, 8, 0), "Toda A"],
-            ["02-101", "BBB-001", "Driver Three", datetime(2024, 1, 12, 8, 0), "Toda B"],
+            ["01-101", "AAA-0001", "Driver One", datetime(2024, 1, 10, 8, 0), "Toda A"],
+            ["01-102", "AAA-0002", "Driver Two", datetime(2024, 1, 11, 8, 0), "Toda A"],
+            ["02-101", "BBB-0001", "Driver Three", datetime(2024, 1, 12, 8, 0), "Toda B"],
         ]
 
     def upload(self, file):
@@ -529,12 +530,12 @@ class RegisteredTodaExcelUploadTests(TodaBase):
     def test_upload_stores_row_values(self):
         self.upload(excel_file(self.rows()))
         record = RegisteredToda.objects.get(toda_number="01-102")
-        self.assertEqual(record.vehicle_plate, "AAA-002")
+        self.assertEqual(record.vehicle_plate, "AAA-0002")
         self.assertEqual(record.driver_name, "Driver Two")
 
     def test_upload_missing_columns_returns_400(self):
         file = excel_file(
-            [["01-101", "AAA-001"]], columns=["toda_number", "vehicle_plate"]
+            [["01-101", "AAA-0001"]], columns=["toda_number", "vehicle_plate"]
         )
         response = self.upload(file)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -545,7 +546,7 @@ class RegisteredTodaExcelUploadTests(TodaBase):
         # KNOWN BUG: rows with an unknown prefix get toda=None and bulk_create raises
         # IntegrityError (500). Nothing is saved (atomic), but the client should get a 400.
         rows = self.rows() + [
-            ["09-101", "CCC-001", "Driver Four", datetime(2024, 1, 13, 8, 0), "Nowhere"]
+            ["09-101", "CCC-0001", "Driver Four", datetime(2024, 1, 13, 8, 0), "Nowhere"]
         ]
         response = self.upload(excel_file(rows))
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -566,14 +567,14 @@ class RegisteredTodaExcelUploadTests(TodaBase):
 class RegisteredTodaDetailTests(TodaBase):
     def setUp(self):
         super().setUp()
-        self.record = register(self.toda_a, "01-001", "ABC-111", "Juan Dela Cruz")
+        self.record = register(self.toda_a, "01-001", "ABC-1111", "Juan Dela Cruz")
         self.url = reverse(TODA_DETAIL, kwargs={"pk": self.record.pk})
 
     def put_payload(self, **overrides):
         data = {
             "toda_number": "01-001",
             "driver_name": "Juan Updated",
-            "vehicle_plate": "ABC-111",
+            "vehicle_plate": "ABC-1111",
             "registration_date": "2024-01-15T09:00:00Z",
         }
         data.update(overrides)
@@ -632,12 +633,38 @@ class RegisteredTodaDetailTests(TodaBase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_put_duplicate_number_returns_400(self):
-        register(self.toda_a, "01-002", "DUP-222")
+        register(self.toda_a, "01-002", "DUP-2222")
         self.client.force_authenticate(self.admin)
         response = self.client.put(
             self.url, self.put_payload(toda_number="01-002"), format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    # ----- vehicle plate format (only ABC-1234 is accepted) -----
+    def test_put_plate_without_hyphen_returns_400(self):
+        self.client.force_authenticate(self.admin)
+        response = self.client.put(
+            self.url, self.put_payload(vehicle_plate="ABC1111"), format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("vehicle_plate", response.data)
+
+    def test_put_plate_with_three_digits_returns_400(self):
+        self.client.force_authenticate(self.admin)
+        response = self.client.put(
+            self.url, self.put_payload(vehicle_plate="ABC-111"), format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("vehicle_plate", response.data)
+
+    def test_put_lowercase_plate_is_normalized(self):
+        self.client.force_authenticate(self.admin)
+        response = self.client.put(
+            self.url, self.put_payload(vehicle_plate="abc-1111"), format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.record.refresh_from_db()
+        self.assertEqual(self.record.vehicle_plate, "ABC-1111")
 
     def test_patch_only_driver_name(self):
         # KNOWN BUG: update() demands toda_number even on PATCH, so a partial update
@@ -872,7 +899,7 @@ class StationDetailTests(TodaBase):
             address="1 Driver St",
             contact_number="09171234567",
             toda_number="01-001",
-            vehicle_plate="DRV-001",
+            vehicle_plate="DRV-0001",
             toda_boundary=self.toda_a,
             toda_station=self.station,
         )
