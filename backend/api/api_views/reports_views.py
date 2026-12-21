@@ -18,6 +18,11 @@ from ..serializers.reports_serializers import (
 
 from ..utils.filtering import apply_date_range_filter
 from django.utils.dateparse import parse_date
+from rest_framework.generics import ListAPIView
+from ..utils.summary_serializer import ReportSummarySerializer
+from django.shortcuts import get_object_or_404
+from ..utils.security import User
+from django.db.models import Q
 
 
 from datetime import timedelta
@@ -226,3 +231,64 @@ class IncidentReportRetrieveUpdateView(IdempotentAPIView, RetrieveUpdateAPIView)
         if not self._can_update(user, instance):
             raise PermissionDenied({"detail": "You do not have permission to update this report."})
         serializer.save()
+
+from django.db.models import Q
+from django.shortcuts import get_object_or_404
+from django.utils.functional import cached_property
+
+
+class UserReportsView(ListAPIView):
+    serializer_class = ReportSummarySerializer
+    permission_classes = [permissions.IsAuthenticated]
+    pagination_class = StandardPagination
+
+    @cached_property
+    def target_user(self):
+        pk = self.kwargs['pk']
+        request_user = self.request.user
+
+        # Authorization
+        if request_user.pk != int(pk) and not is_toda_admin(request_user):
+            raise PermissionDenied(
+                "You do not have permission to view this user's reports."
+            )
+
+        return get_object_or_404(
+            User.objects.select_related('driver_profile', 'passenger_profile'),
+            pk=pk,
+        )
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['user'] = self.target_user
+        return context
+
+    def get_queryset(self):
+        user = self.target_user
+        driver = getattr(user, 'driver_profile', None)
+        passenger = getattr(user, 'passenger_profile', None)
+
+        if not driver and not passenger:
+            raise ValidationError(
+                {"detail": "User does not have a driver or passenger profile."}
+            )
+
+        filters = Q(reported_by=user)
+
+        if driver:
+            filters |= Q(booking__driver=driver)
+
+        if passenger:
+            filters |= Q(booking__passenger=passenger)
+
+        return (
+            IncidentReport.objects
+            .filter(filters)
+            .select_related('booking')
+            .only(
+                'id', 'booking', 'reported_by', 'incident_types',
+                'severity', 'status', 'verdict', 'created_at',
+                'booking__driver', 'booking__passenger',
+            )
+            .order_by('-created_at', '-id')
+        )

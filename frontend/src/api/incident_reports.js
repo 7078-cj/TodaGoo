@@ -36,3 +36,15 @@ export async function getArchives(params) {
     const response = await getRequest(`admin/archives/?${new URLSearchParams(params).toString()}`, access);
     return response;
 }
+
+export async function getUserReports(userId, params) {
+    const access = Cookie.get("access");
+    const response = await getRequest(`reports/user/${userId}/?${new URLSearchParams(params).toString()}`, access);
+    return response;
+}
+
+export async function getUserBookings(userId, params) {
+    const access = Cookie.get("access");
+    const response = await getRequest(`booking/history/${userId}/?${new URLSearchParams(params).toString()}`, access);
+    return response;
+}
