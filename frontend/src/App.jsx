@@ -32,6 +32,7 @@ import TodaGooDrivers from "./pages/TodaGooDrivers";
 import Passengers from "./pages/Passengers";
 import IncidentReports from "./pages/IncidentReports";
 import BookingSettings from "./pages/BookingSettings";
+import Archives from "./pages/Archives";
 
 const TODA_MENU = [
     { label: "Dashboard", href: "/toda", icon: LayoutDashboard },
@@ -176,6 +177,10 @@ function AppContent() {
                                         <Route
                                             path="/toda/settings"
                                             element={<BookingSettings />}
+                                        />
+                                        <Route
+                                            path="/toda/archives"
+                                            element={<Archives />}
                                         />
                                     </Route>
                                 </Route>
