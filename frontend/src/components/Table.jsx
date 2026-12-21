@@ -27,6 +27,7 @@ export default function Table({
     list = [],
     loading,
     onToggleBlacklist,  // async (user, shouldBlacklist) => void
+    isModal = true
 }) {
     const [selected, setSelected] = useState(null)
     const [selectedRole, setSelectedRole] = useState(null)
@@ -97,8 +98,9 @@ export default function Table({
                     )}
                 </tbody>
             </table>
+            
 
-            {ProfileModal && (
+            {ProfileModal && isModal && (
                 <ProfileModal
                     open={profileOpen}
                     onOpenChange={setProfileOpen}
