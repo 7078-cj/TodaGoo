@@ -149,6 +149,8 @@ export default function TodaGooDrivers() {
             <Table
                 row={['First Name', 'Last Name', 'Status', 'At Fault', '']}
                 list={drivers}
+                role="driver"
+                onToggleBlacklist={handleEdit}
                 loading={loading}
                 dataRender={[
                     { accessor: 'first_name', className: 'px-4 py-2 font-medium', profile_picture: 'driver_profile.profile_picture' },
