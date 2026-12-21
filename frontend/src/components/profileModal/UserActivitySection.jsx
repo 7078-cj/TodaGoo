@@ -15,6 +15,8 @@ import {
     getUserBookings,
 } from '../../api/incident_reports'
 
+import { Link } from 'react-router-dom'
+
 function formatRoles(roles) {
     if (Array.isArray(roles)) {
         return roles
@@ -159,7 +161,10 @@ function PaginatedSection({
 
 function ReportCard({ report }) {
     return (
-        <div className="space-y-3 rounded-lg border p-4">
+        <Link
+            to={`/toda/reports?search=${report.id}`}
+            className="block space-y-3 rounded-lg border p-4 transition-colors hover:bg-muted/50"
+        >
             <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">
                     Report #{report.id}
@@ -213,7 +218,7 @@ function ReportCard({ report }) {
                     {formatStatus(report.verdict)}
                 </span>
             </div>
-        </div>
+        </Link>
     )
 }
 

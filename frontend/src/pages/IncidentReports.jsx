@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useSelector } from "react-redux"
+import { useLocation, useSearchParams } from 'react-router-dom'
 import reportListener from '../listener/reportListener'
 import { getIncidentReports } from '../api/incident_reports'
 import IncidentReportCard, { reportTitle } from '../components/IncidentReport/IncidentReportCard'
@@ -37,7 +38,17 @@ const controlStyle = {
     color: colors.dark,
 }
 
-export default function IncidentReports() {
+const cleanSearch = (value) => value.replace(/\D/g, "").slice(0, 18)
+
+function IncidentReportsContent() {
+    const [searchParams, setSearchParams] = useSearchParams()
+
+    // Start with the report ID from the URL, if there is one
+    const [initialFilters] = useState(() => ({
+        ...EMPTY_FILTERS,
+        search: cleanSearch(searchParams.get("search") ?? ""),
+    }))
+
     const [reports, setReports] = useState([])
     const [count, setCount] = useState(0)
     const [page, setPage] = useState(1)
@@ -48,8 +59,8 @@ export default function IncidentReports() {
     const [selectedReport, setSelectedReport] = useState(null)
     const [focusedId, setFocusedId] = useState(null)
 
-    const [draftFilters, setDraftFilters] = useState(EMPTY_FILTERS)
-    const [filters, setFilters] = useState(EMPTY_FILTERS)
+    const [draftFilters, setDraftFilters] = useState(initialFilters)
+    const [filters, setFilters] = useState(initialFilters)
 
     const user = useSelector((state) => state.auth.user)
 
@@ -131,9 +142,13 @@ export default function IncidentReports() {
         )
     }
 
-    // Reset filters
+    // Reset filters and remove the report ID from the URL
     const resetFilters = () => {
         setDraftFilters(EMPTY_FILTERS)
+
+        if (searchParams.has("search")) {
+            setSearchParams({}, { replace: true })
+        }
     }
 
     // View report details
@@ -203,7 +218,7 @@ export default function IncidentReports() {
                     inputMode="numeric"
                     value={draftFilters.search}
                     onChange={(e) => {
-                        const search = e.target.value.replace(/\D/g, "").slice(0, 18)
+                        const search = cleanSearch(e.target.value)
                         setDraftFilters((prev) => ({ ...prev, search }))
                     }}
                     placeholder="Search report ID"
@@ -211,7 +226,7 @@ export default function IncidentReports() {
                     className={`${controlClass} w-44`}
                     style={controlStyle}
                 />
-                
+
                 <label className="flex flex-col text-[11px] text-gray-400">
                     Select a date
                     <input
@@ -351,4 +366,11 @@ export default function IncidentReports() {
             />
         </div>
     )
+}
+
+export default function IncidentReports() {
+    const location = useLocation()
+
+    // Reload the page state on each navigation, even if already on Reports
+    return <IncidentReportsContent key={location.key} />
 }
