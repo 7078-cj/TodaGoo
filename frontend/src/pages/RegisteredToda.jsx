@@ -227,7 +227,7 @@ export default function RegisteredTodaList() {
                         'Driver',
                         'Plate No.',
                         'TODA Number',
-                        'TODA Station',
+                        'TODA',
                         '',
                     ]}
                     isModal={false}
