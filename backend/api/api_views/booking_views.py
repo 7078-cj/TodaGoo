@@ -19,15 +19,19 @@ from django.core.exceptions import ObjectDoesNotExist
 from ..idempotency import IdempotentAPIView
 from ..pagination import StandardPagination
 from ..utils.filtering import apply_date_range_filter
-from rest_framework.exceptions import ValidationError
 
 from ..utils.roles import is_toda_admin
-from ..utils.security import validate_booking_payload, DRIVER_PENDING
+from ..utils.security import User, validate_booking_payload, DRIVER_PENDING
 from ..helpers.pickup_proximity import PICKUP_RADIUS_M, distance_to_pickup_m, get_driver_coords
 from django.db import transaction
 from django.db.models import Prefetch
 from ..helpers.triggers import notify_booking_cancelled
 from ..helpers.logs import log_cancelled_by_passenger, log_completed, log_picked_up
+from django.contrib.auth import get_user_model
+from django.shortcuts import get_object_or_404
+from rest_framework.generics import ListAPIView
+from ..utils.summary_serializer import BookingSummarySerializer
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 # [SEC-M12] statuses that count as "the passenger already has a booking"
 ACTIVE_BOOKING_STATUSES = ['pending', 'accepted', 'in_progress']
@@ -470,3 +474,42 @@ def get_booking_history(request):
 
     serializer = BookingHistorySerializer(bookings, many=True)
     return Response(serializer.data, status=200)
+
+
+
+class UserBookingsView(ListAPIView):
+    serializer_class = BookingSummarySerializer
+    permission_classes = [permissions.IsAuthenticated]
+    pagination_class = StandardPagination
+
+    def get_queryset(self):
+        pk = self.kwargs.get('pk')
+        request_user = self.request.user
+
+        # Authorization
+        if request_user.pk != int(pk) and not is_toda_admin(request_user):
+            raise PermissionDenied(
+                "You do not have permission to view this user's bookings."
+            )
+
+        # Check if user exists
+        user = get_object_or_404(User, pk=pk)
+
+        # Filter bookings based on user role
+        if hasattr(user, 'driver_profile'):
+            return Booking.objects.filter(
+                driver=user.driver_profile
+            ).select_related(
+                'passenger__user'
+            )
+
+        elif hasattr(user, 'passenger_profile'):
+            return Booking.objects.filter(
+                passenger=user.passenger_profile
+            ).select_related(
+                'passenger__user'
+            )
+
+        raise ValidationError(
+            {"detail": "User does not have a driver or passenger profile."}
+        )

@@ -1,8 +1,17 @@
 import React from 'react'
 import TodaCard from './TodaCard'
 import colors from '../../constants/colors' // adjust path
+import DeleteBoundaryError, { useDeleteBoundary } from './DeleteBoundaryError'
+
+// Each card supplies its own delete request
+const runRequest = (request) => request()
 
 function TodaList({ todas, fetchTodas }) {
+    const { handleDelete, deleteError, clearError } = useDeleteBoundary(
+        runRequest,
+        fetchTodas
+    )
+
     if (!todas.length)
         return (
             <p className="text-sm text-center py-6" style={{ color: colors.dark }}>
@@ -13,6 +22,8 @@ function TodaList({ todas, fetchTodas }) {
     // The outer card (border, rounded corners, "TODA Stations" title) lives in TodaPage
     return (
         <div className="flex flex-col">
+            <DeleteBoundaryError error={deleteError} onClose={clearError} />
+
             {/* Column headers – widths must match the Meta widths in TodaCard */}
             <div
                 className="hidden md:flex items-center gap-4 px-6 py-2 text-[11px] uppercase tracking-wide border-t"
@@ -29,7 +40,12 @@ function TodaList({ todas, fetchTodas }) {
             </div>
 
             {todas.map((toda) => (
-                <TodaCard key={toda.id} toda={toda} fetchTodas={fetchTodas} />
+                <TodaCard
+                    key={toda.id}
+                    toda={toda}
+                    fetchTodas={fetchTodas}
+                    onDelete={handleDelete}
+                />
             ))}
         </div>
     )

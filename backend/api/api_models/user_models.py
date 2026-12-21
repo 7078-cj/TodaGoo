@@ -43,7 +43,6 @@ class Driver(models.Model):
 
     class Meta:
         ordering = [
-            F("toda_station__name").asc(nulls_last=True),
             Lower("user__first_name"),
             Lower("user__last_name"),
             "id",
