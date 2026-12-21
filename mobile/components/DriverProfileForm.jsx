@@ -15,7 +15,6 @@ export default function DriverProfileForm({ formData, setFormData, onSubmit, ser
     const [address, setAddress] = useState("");
     const [contact_number, setContactNumber] = useState("");
     const [toda_number, setTodaNumber] = useState("");
-    const [franchise_permit_number, setFranchisePermitNumber] = useState("");
     const [license_number, setLicenseNumber] = useState("");
     const [vehicle_plate, setVehiclePlate] = useState("");
 
@@ -117,10 +116,6 @@ export default function DriverProfileForm({ formData, setFormData, onSubmit, ser
             newErrors.toda_station = "Please select a TODA station";
         }
 
-        if (!franchise_permit_number.trim()) {
-            newErrors.franchise_permit_number = "Franchise permit number is required";
-        }
-
         if (!license_number.trim()) {
             newErrors.license_number = "License number is required";
         }
@@ -160,7 +155,6 @@ export default function DriverProfileForm({ formData, setFormData, onSubmit, ser
             contact_number,
             toda_number,
             toda_station: selectedStation.id,
-            franchise_permit_number: franchise_permit_number.trim(),
             license_number: license_number.trim(),
             vehicle_plate,
             license_id_picture,
@@ -224,14 +218,6 @@ export default function DriverProfileForm({ formData, setFormData, onSubmit, ser
             {errors.toda_station && (
                 <Text className="text-error text-xs mb-3">{errors.toda_station}</Text>
             )}
-
-            <FormTextField
-                label="Franchise Permit Number"
-                value={franchise_permit_number}
-                onChangeText={setFranchisePermitNumber}
-                autoCapitalize="characters"
-                error={errors.franchise_permit_number}
-            />
 
             <FormTextField
                 label="License Number"

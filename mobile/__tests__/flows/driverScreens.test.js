@@ -77,7 +77,7 @@ async function fillProfile({ skip = [], toda = "07-123" } = {}) {
         await screen.findByText("Malolos Crossing", {}, { timeout: 2000 });
         await press("Malolos Crossing");
     }
-    await fill({ "Franchise Permit Number": "FP-0001", "License Number": "N01-23-456789", "Vehicle Plate": "TRY 123" });
+    await fill({ "License Number": "N01-23-456789", "Vehicle Plate": "TRY 123" });
     for (const label of PHOTOS) if (!skip.includes(label)) await choosePhoto(label);
 }
 

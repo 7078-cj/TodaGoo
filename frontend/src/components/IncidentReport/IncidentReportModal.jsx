@@ -2,6 +2,8 @@ import React, { useEffect } from 'react'
 import { X } from 'lucide-react'
 import IncidentReportMap from './IncidentReportMap';
 import { reportStatusLabel, reportStatusStyle } from '../../constants/reportStatuses';
+import ReportActions from './ReportActions'
+import { verdictLabel } from '../../constants/reportChoices'
 
 function Field({ label, value }) {
     if (value === null || value === undefined || value === "") return null
@@ -69,7 +71,7 @@ function PersonPanel({ title, person, vehicle }) {
     )
 }
 
-export default function IncidentReportModal({ report, onClose }) {
+export default function IncidentReportModal({ report, onClose, canUpdate, onUpdated }) {
     useEffect(() => {
         const onKeyDown = (e) => {
             if (e.key === "Escape") onClose()
@@ -119,11 +121,17 @@ export default function IncidentReportModal({ report, onClose }) {
                 </div>
 
                 <div className="p-4 space-y-5">
+                    {canUpdate && (
+                        <ReportActions key={report.id} report={report} onUpdated={onUpdated} />
+                    )}
                     {/* Incident details */}
                     <div className="grid grid-cols-2 gap-3">
                         <Field label="Type" value={report.incident_types?.replace("_", " ")} />
                         <Field label="Injured party" value={report.injured_party} />
                         <Field label="Booking" value={booking ? `#${booking.id}` : undefined} />
+                        <Field label="Severity" value={report.severity?.replace(/^\w/, (c) => c.toUpperCase())} />
+                        <Field label="Verdict" value={verdictLabel(report.verdict)} />
+                        {!canUpdate && <Field label="Resolution" value={report.resolution} />}
                     </div>
                     {report.details && (
                         <div>

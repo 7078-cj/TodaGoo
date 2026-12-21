@@ -2,13 +2,15 @@
 // status dropdown, and the badge colours. "Relayed to MDRRMO": a TODA admin passed the report on
 // to MDRRMO; it stays open until it's resolved or dismissed.
 export const REPORT_STATUSES = [
-    { value: "open", label: "Open", style: "bg-amber-100 text-amber-800 ring-amber-600/20" },
-    { value: "relayed_to_mdrrmo", label: "Relayed to MDRRMO", style: "bg-sky-100 text-sky-800 ring-sky-600/20" },
-    { value: "resolved", label: "Resolved", style: "bg-emerald-100 text-emerald-800 ring-emerald-600/20" },
-    { value: "dismissed", label: "Dismissed", style: "bg-gray-100 text-gray-600 ring-gray-500/20" },
-];
+    { value: 'pending', label: 'Pending', style: 'bg-amber-50 text-amber-700 ring-amber-300' },
+    { value: 'ongoing', label: 'Ongoing', style: 'bg-blue-50 text-blue-700 ring-blue-300' },
+    { value: 'under_review', label: 'Under Review', style: 'bg-purple-50 text-purple-700 ring-purple-300' },
+    { value: 'resolved', label: 'Resolved', style: 'bg-green-50 text-green-700 ring-green-300' },
+    { value: 'relayed_to_mdrrmo', label: 'Escalated to MDRRMO', style: 'bg-red-50 text-red-700 ring-red-300' },
+    { value: 'dismissed', label: 'Dismissed', style: 'bg-gray-50 text-gray-600 ring-gray-300' },
+]
 
-const byValue = Object.fromEntries(REPORT_STATUSES.map((s) => [s.value, s]));
+const find = (value) => REPORT_STATUSES.find((s) => s.value === value)
 
-export const reportStatusLabel = (status) => byValue[status]?.label ?? status;
-export const reportStatusStyle = (status) => (byValue[status] ?? byValue.open).style;
+export const reportStatusLabel = (value) => find(value)?.label ?? value
+export const reportStatusStyle = (value) => find(value)?.style ?? 'bg-gray-50 text-gray-600 ring-gray-300'

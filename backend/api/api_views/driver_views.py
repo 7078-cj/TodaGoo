@@ -25,12 +25,33 @@ from django.db.models import Count, Sum
 from django.utils import timezone
 from ..api_models.booking_models import Booking
 from ..utils.distance import PH_TZ
+from django.db.models import Count, Sum, Exists, F, IntegerField, OuterRef, Subquery
+from django.db.models.functions import Coalesce
+from ..api_models.reports_models import IncidentReport
+from ..helpers.report_counts import report_counts_of_driver, reports_against_driver, COUNTED_STATUSES
+
 
 
 class DriverListCreateView(ListCreateAPIView):
-    queryset = User.objects.filter(driver_profile__isnull=False).select_related(
-        "driver_profile", "driver_profile__toda_boundary", "driver_profile__toda_station"
-    ).order_by("id")
+    queryset = (
+        User.objects.filter(driver_profile__isnull=False)
+        .select_related(
+            "driver_profile",
+            "driver_profile__toda_boundary",
+            "driver_profile__toda_station"
+        )
+        .annotate(
+            reports_count=report_counts_of_driver(reports_against_driver),
+            driver_fault_count=report_counts_of_driver(
+                IncidentReport.objects.filter(
+                    booking__driver__user=OuterRef("pk"),
+                    verdict="driver_fault",
+                    status__in=COUNTED_STATUSES,
+                )
+            ),
+        )
+        .order_by("id")
+    )
     serializer_class = DriverSerializer
     pagination_class = StandardPagination
 
@@ -56,6 +77,17 @@ class DriverListCreateView(ListCreateAPIView):
         blacklisted = self.request.query_params.get("blacklisted")
         if blacklisted and blacklisted.lower() == "true":
             qs = qs.filter(driver_profile__status="BLACKLISTED")
+
+        fault_count = self.request.query_params.get("fault_count")
+        if fault_count:
+            lookups = {
+                "1": {"driver_fault_count": 1},
+                "2": {"driver_fault_count": 2},
+                "3": {"driver_fault_count__gte": 3},
+            }
+            if fault_count not in lookups:
+                raise ValidationError({"fault_count": "Must be 1, 2 or 3."})
+            qs = qs.filter(**lookups[fault_count])
 
         return apply_rating_filter(qs, self.request.query_params, "driver_profile__rating")
 

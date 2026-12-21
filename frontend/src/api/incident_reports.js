@@ -18,3 +18,21 @@ export async function updateIncidentReportsSeverity(reportId, severity) {
     const response = await patchRequest(`reports/${reportId}/`, { severity }, access);
     return response;
 }
+
+export async function updateIncidentReportsVerdict(reportId, verdict) {
+    const access = Cookie.get("access");
+    const response = await patchRequest(`reports/${reportId}/`, { verdict }, access);
+    return response;
+}
+
+export async function updateIncidentReportsResolution(reportId, resolution) {
+    const access = Cookie.get("access");
+    const response = await patchRequest(`reports/${reportId}/`, { resolution }, access);
+    return response;
+}
+
+export async function getArchives(params) {
+    const access = Cookie.get("access");
+    const response = await getRequest(`admin/archives/?${new URLSearchParams(params).toString()}`, access);
+    return response;
+}

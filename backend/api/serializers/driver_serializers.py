@@ -38,6 +38,8 @@ class DriverProfileSerializer(DriverValidationMixin, serializers.ModelSerializer
 class DriverSerializer(serializers.ModelSerializer):
     driver_profile = DriverProfileSerializer()
     toda_station_id = serializers.IntegerField(write_only=True, required=False)
+    reports_count = serializers.IntegerField(read_only=True)
+    driver_fault_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = User
@@ -49,6 +51,8 @@ class DriverSerializer(serializers.ModelSerializer):
             'first_name',
             'last_name',
             'toda_station_id',
+            'reports_count',
+            'driver_fault_count',
         )
         extra_kwargs = {
             'password': {'write_only': True}

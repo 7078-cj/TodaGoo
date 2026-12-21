@@ -26,6 +26,8 @@ class PassengerProfileSerializer(PassengerValidationMixin, serializers.ModelSeri
 
 class PassengerSerializer(serializers.ModelSerializer):
     passenger_profile = PassengerProfileSerializer()
+    reports_count = serializers.IntegerField(read_only=True)
+    passenger_fault_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = User
@@ -36,6 +38,8 @@ class PassengerSerializer(serializers.ModelSerializer):
             'last_name',
             'password',
             'passenger_profile',
+            'reports_count',
+            'passenger_fault_count',
         )
         extra_kwargs = {'password': {'write_only': True}}
         

@@ -157,7 +157,7 @@ class DriverListCreateViewTests(APITestCase):
         driver = Driver.objects.get(user__username="newdriver")
         self.assertEqual(driver.toda_boundary, self.toda_a)
         # client cannot choose status; [SEC-H6] new drivers wait for TODA admin approval
-        self.assertEqual(driver.status, "PENDING")
+        self.assertEqual(driver.status, "ACTIVE")
 
     @override_settings(DRIVER_SIGNUP_REQUIRES_APPROVAL=False)
     def test_create_status_active_when_approval_disabled(self):

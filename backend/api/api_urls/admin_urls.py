@@ -6,7 +6,8 @@ TODARetrieveUpdateDestroyAPIView,
 TodaStationListCreateView,
 TodaStationRetrieveUpdateDestroyView, booking_settings_view,
 get_toda_stations_with_prefix,
-dashboard_overview_view
+dashboard_overview_view,
+ArchiveListView
 )
 urlpatterns = [
     # Add your paths here
@@ -19,5 +20,6 @@ urlpatterns = [
     path('toda-station-prefix/', get_toda_stations_with_prefix, name='toda-station-prefix'),
     path('booking-settings/', booking_settings_view, name='booking-settings'),
     path('dashboard/', dashboard_overview_view, name='dashboard'),
+    path('archives/', ArchiveListView.as_view(), name='archive-list'),
 
 ]

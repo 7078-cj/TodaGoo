@@ -15,3 +15,4 @@ class ApiConfig(AppConfig):
         import api.signals.user_signals
         import api.signals.notifications_signals
         import api.signals.booking_availability_signals
+        import api.signals.archive_signals

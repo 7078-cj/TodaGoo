@@ -39,6 +39,7 @@ class IncidentReportSerializer(serializers.ModelSerializer):
             "resolved_at",
             "created_at",
             "evidence",
+            "verdict",
         ]
         read_only_fields = fields
 
@@ -81,8 +82,9 @@ class IncidentReportCreateSerializer(serializers.ModelSerializer):
             "evidence",
             "evidence_files",
             "reported_by",
+            "verdict",
         ]
-        read_only_fields = ["id", "status", "created_at", "evidence", "booking", "reported_by"]
+        read_only_fields = ["id", "status", "created_at", "evidence", "booking", "reported_by", "verdict"]
 
     def validate_evidence_files(self, value):
         return validate_file_count(value)
@@ -118,7 +120,7 @@ class IncidentReportStatusUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = IncidentReport
-        fields = ["id", "status", "resolution", "resolved_at", "severity"]
+        fields = ["id", "status", "resolution", "resolved_at", "severity", "verdict"]
         read_only_fields = ["id", "resolved_at"]
 
     def update(self, instance, validated_data):

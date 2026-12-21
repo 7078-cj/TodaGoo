@@ -32,6 +32,7 @@ import TodaGooDrivers from "./pages/TodaGooDrivers";
 import Passengers from "./pages/Passengers";
 import IncidentReports from "./pages/IncidentReports";
 import BookingSettings from "./pages/BookingSettings";
+import Archives from "./pages/Archives";
 
 const TODA_MENU = [
     { label: "Dashboard", href: "/toda", icon: LayoutDashboard },
@@ -42,6 +43,7 @@ const TODA_MENU = [
     { label: "Passengers", href: "/toda/passengers", icon: User },
     { label: "Reports", href: "/toda/reports", icon: FileWarning },
     { label: "Settings", href: "/toda/settings", icon: Settings },
+    { label: "Archives", href: "/toda/archives", icon: Settings },
 ];
 
 const normalizePath = (path) => path.replace(/\/$/, "") || "/";
@@ -176,6 +178,10 @@ function AppContent() {
                                         <Route
                                             path="/toda/settings"
                                             element={<BookingSettings />}
+                                        />
+                                        <Route
+                                            path="/toda/archives"
+                                            element={<Archives />}
                                         />
                                     </Route>
                                 </Route>

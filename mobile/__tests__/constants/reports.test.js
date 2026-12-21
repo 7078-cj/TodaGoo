@@ -2,12 +2,19 @@ import { REPORT_STATUSES, formatReportId } from "../../constants/reports";
 
 describe("REPORT_STATUSES", () => {
     it("has one entry per backend status, in order", () => {
-        expect(REPORT_STATUSES.map((s) => s.status)).toEqual(["open", "relayed_to_mdrrmo", "resolved", "dismissed"]);
+        expect(REPORT_STATUSES.map((s) => s.status)).toEqual([
+            "pending",
+            "ongoing",
+            "under_review",
+            "resolved",
+            "relayed_to_mdrrmo",
+            "dismissed",
+        ]);
     });
 
     it("labels the relayed status for the badge and filter tab", () => {
         expect(REPORT_STATUSES.find((s) => s.status === "relayed_to_mdrrmo")).toMatchObject({
-            label: "Relayed to MDRRMO",
+            label: "Escalated to MDRRMO",
             color: expect.stringMatching(/^#[0-9A-F]{6}$/i),
         });
     });

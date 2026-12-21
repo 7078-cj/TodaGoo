@@ -4,10 +4,12 @@
 // `label` is what the badge and filter tab show; rename freely (e.g. "Reviewed").
 // "Relayed to MDRRMO": the TODA admin passed the report on to MDRRMO; it's still open.
 export const REPORT_STATUSES = [
-    { status: "open", label: "Open", color: "#2563EB" },
-    { status: "relayed_to_mdrrmo", label: "Relayed to MDRRMO", color: "#B45309" },
-    { status: "resolved", label: "Resolved", color: "#0F5A4A" },
-    { status: "dismissed", label: "Dismissed", color: "#6B7280" },
+    { status: "pending", label: "Pending", color: "#B45309" },
+    { status: "ongoing", label: "Ongoing", color: "#1D4ED8" },
+    { status: "under_review", label: "Under Review", color: "#7E22CE" },
+    { status: "resolved", label: "Resolved", color: "#15803D" },
+    { status: "relayed_to_mdrrmo", label: "Escalated to MDRRMO", color: "#B91C1C" },
+    { status: "dismissed", label: "Dismissed", color: "#4B5563" },
 ];
 
 // Icon per incident type; anything not listed uses `default`

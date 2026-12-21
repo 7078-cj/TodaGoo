@@ -2,6 +2,8 @@ from django.core.cache import cache
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from django.contrib.auth.models import User
+
+from ..api_models.reports_models import IncidentReport
 from ..serializers.passenger_serializers import PassengerSerializer, PassengerStatusSerializer
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from ..utils.reconstruction import reconstruct_nested
@@ -19,11 +21,29 @@ from ..utils.otp import (
 )
 from ..api_models.user_models import Passenger
 from rest_framework import status
+from django.db.models import Exists,OuterRef
+
+from ..helpers.report_counts import report_counts_of_passenger, reports_against_passenger, COUNTED_STATUSES
+
+
 
 class PassengerListCreateView(ListCreateAPIView):
-    queryset = User.objects.filter(passenger_profile__isnull=False).select_related(
-        "passenger_profile"
-    ).order_by("id")
+    queryset = (
+        User.objects.filter(passenger_profile__isnull=False)
+        .filter(Exists(reports_against_passenger.filter(verdict="passenger_fault")))
+        .select_related("passenger_profile")
+        .annotate(
+            reports_count=report_counts_of_passenger(reports_against_passenger),
+            passenger_fault_count=report_counts_of_passenger(
+                IncidentReport.objects.filter(
+                    booking__passenger__user=OuterRef("pk"),
+                    verdict="passenger_fault",
+                    status__in=COUNTED_STATUSES,
+                )
+            )
+        )
+        .order_by("id")
+    )
     serializer_class = PassengerSerializer
     pagination_class = StandardPagination
 
@@ -34,11 +54,25 @@ class PassengerListCreateView(ListCreateAPIView):
 
     def get_queryset(self):
         qs = super().get_queryset()
+        params = self.request.query_params
 
-        search = self.request.query_params.get("search")
-        qs = apply_user_search_filter(qs, search)
+        qs = apply_user_search_filter(qs, params.get("search"))
 
-        return apply_rating_filter(qs, self.request.query_params, "passenger_profile__rating")
+        if params.get("blacklisted", "").lower() == "true":
+            qs = qs.filter(passenger_profile__status="BLACKLISTED")
+
+        fault_count = params.get("fault_count")
+        if fault_count:
+            lookups = {
+                "1": {"passenger_fault_count": 1},
+                "2": {"passenger_fault_count": 2},
+                "3": {"passenger_fault_count__gte": 3},
+            }
+            if fault_count not in lookups:
+                raise ValidationError({"fault_count": "Must be 1, 2 or 3."})
+            qs = qs.filter(**lookups[fault_count])
+
+        return apply_rating_filter(qs, params, "passenger_profile__rating")
 
     def create(self, request, *args, **kwargs):
         data = reconstruct_nested(request.data, prefix="passenger_profile.")

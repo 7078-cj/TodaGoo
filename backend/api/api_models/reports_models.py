@@ -34,13 +34,22 @@ class IncidentReport(models.Model):
         ("severe", "Severe"),
     ]
 
-    # relayed_to_mdrrmo: a TODA admin passed the report on to MDRRMO; still open (not resolved_at)
+        # relayed_to_mdrrmo: escalated to MDRRMO; not counted as closed (no resolved_at)
     RELAYED_TO_MDRRMO = "relayed_to_mdrrmo"
     STATUS_CHOICES = [
-        ("open", "Open"),
-        (RELAYED_TO_MDRRMO, "Relayed to MDRRMO"),
+        ("pending", "Pending"),
+        ("ongoing", "Ongoing"),
+        ("under_review", "Under Review"),
         ("resolved", "Resolved"),
+        (RELAYED_TO_MDRRMO, "Escalated to MDRRMO"),
         ("dismissed", "Dismissed"),
+    ]
+
+    VERDICT_CHOICES = [
+        ("driver_fault", "Driver at fault"),
+        ("passenger_fault", "Passenger at fault"),
+        ("no_fault", "No one at fault"),
+        ("undetermined", "Undetermined"),
     ]
 
     booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="incident_reports")
@@ -63,12 +72,17 @@ class IncidentReport(models.Model):
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
-        default="open",
+        default="pending",
     )
     # set by the admin when closing the report; shown to the reporter in the app
     resolution = models.TextField(blank=True, default="")
     # when the report was resolved / dismissed (cleared if it's reopened); set by the status update
     resolved_at = models.DateTimeField(null=True, blank=True)
+    verdict = models.CharField(
+        max_length=20,
+        choices=VERDICT_CHOICES,
+        default="undetermined",
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -1,15 +1,18 @@
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
-from django.template import response
+from django.contrib.gis.geos import Point
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 
 # Adjust these imports to match your project layout
+from ..api_models.reports_models import IncidentReport
 from ..api_models.user_models import Admin, Passenger
-from .factories import next_passenger_number
+from .factories import (
+    make_booking, make_driver, make_station, make_toda, next_passenger_number,
+)
 
 # Adjust to your url names
 LIST_CREATE_URL = "list_create_passenger"
@@ -34,10 +37,27 @@ def make_passenger(username, rating=0, first_name="", last_name="", password="pa
     return user
 
 
+def make_fault_report(user, driver, verdict="passenger_fault", report_status="resolved"):
+    """A report on one of this passenger's rides."""
+    booking = make_booking(user.passenger_profile, driver)
+    return IncidentReport.objects.create(
+        booking=booking,
+        reported_by=driver.user,
+        location=Point(121.05, 14.55, srid=4326),
+        incident_types="others",
+        verdict=verdict,
+        status=report_status,
+    )
+
+
 def results(response):
     """Works whether or not StandardPagination wraps the list."""
     data = response.data
     return data["results"] if isinstance(data, dict) and "results" in data else data
+
+
+def usernames(response):
+    return {u["username"] for u in results(response)}
 
 
 class PassengerListCreateViewTests(APITestCase):
@@ -48,6 +68,12 @@ class PassengerListCreateViewTests(APITestCase):
         self.alice = make_passenger("alice", rating=4.5, first_name="Alice", last_name="Smith")
         self.bob = make_passenger("bob", rating=2.0, first_name="Bob", last_name="Jones")
         self.non_passenger = User.objects.create_user("nopassenger", password="x12345678!")
+
+        # the list only shows passengers with an at-fault report
+        toda = make_toda()
+        self.driver = make_driver(toda, make_station(toda))
+        make_fault_report(self.alice, self.driver)
+        make_fault_report(self.bob, self.driver)
 
     def valid_payload(self, **overrides):
         payload = {
@@ -111,14 +137,31 @@ class PassengerListCreateViewTests(APITestCase):
         self.client.force_authenticate(self.admin)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        usernames = {u["username"] for u in results(response)}
-        self.assertEqual(usernames, {"alice", "bob"})
+        self.assertEqual(usernames(response), {"alice", "bob"})
+
+    def test_list_excludes_passengers_without_counted_fault(self):
+        make_passenger("clean")
+        make_fault_report(make_passenger("nofault"), self.driver, verdict="no_fault")
+        make_fault_report(make_passenger("open_case"), self.driver, report_status="pending")
+        make_fault_report(
+            make_passenger("escalated"), self.driver, report_status="relayed_to_mdrrmo"
+        )
+        self.client.force_authenticate(self.admin)
+        response = self.client.get(self.url)
+        self.assertEqual(usernames(response), {"alice", "bob", "escalated"})
+
+    def test_list_fault_count_filter(self):
+        make_fault_report(self.alice, self.driver)  # alice now has 2
+        self.client.force_authenticate(self.admin)
+        for value, expected in [("1", {"bob"}), ("2", {"alice"}), ("3", set())]:
+            response = self.client.get(self.url, {"fault_count": value})
+            self.assertEqual(usernames(response), expected)
 
     def test_list_search_filter(self):
         self.client.force_authenticate(self.admin)
         for term, expected in [("ali", {"alice"}), ("Jones", {"bob"}), ("bob", {"bob"})]:
             response = self.client.get(self.url, {"search": term})
-            self.assertEqual({u["username"] for u in results(response)}, expected)
+            self.assertEqual(usernames(response), expected)
 
     def test_list_search_no_match(self):
         self.client.force_authenticate(self.admin)
@@ -128,20 +171,19 @@ class PassengerListCreateViewTests(APITestCase):
     def test_list_min_rating_filter(self):
         self.client.force_authenticate(self.admin)
         response = self.client.get(self.url, {"min_rating": "3"})
-        self.assertEqual({u["username"] for u in results(response)}, {"alice"})
+        self.assertEqual(usernames(response), {"alice"})
 
     def test_list_max_rating_filter(self):
         self.client.force_authenticate(self.admin)
         response = self.client.get(self.url, {"max_rating": "3"})
-        self.assertEqual({u["username"] for u in results(response)}, {"bob"})
+        self.assertEqual(usernames(response), {"bob"})
 
     def test_list_rating_range_filter(self):
         self.client.force_authenticate(self.admin)
         response = self.client.get(self.url, {"min_rating": "2", "max_rating": "5"})
-        self.assertEqual({u["username"] for u in results(response)}, {"alice", "bob"})
+        self.assertEqual(usernames(response), {"alice", "bob"})
 
     def test_list_invalid_min_rating_returns_400(self):
-        # NOTE: fails until `ValidationError` is imported in the view (see notes)
         self.client.force_authenticate(self.admin)
         response = self.client.get(self.url, {"min_rating": "abc"})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
