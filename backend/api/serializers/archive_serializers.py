@@ -47,15 +47,10 @@ def build_snapshot(instance):
 
 
 class ArchiveSerializer(serializers.ModelSerializer):
-    data = serializers.SerializerMethodField()
-
     class Meta:
         model = Archive
-        fields = ["id", "name", "description", "type", "foreign_id", "data", "created_at", "updated_at"]
+        fields = [
+            "id", "name", "description", "type", "action",
+            "foreign_id", "created_at", "updated_at",
+        ]
         read_only_fields = fields
-
-    def get_data(self, obj):
-        if obj.data:
-            return obj.data
-        # rows without a snapshot: read the live record, if it still exists
-        return build_snapshot(obj.target) if obj.target else None

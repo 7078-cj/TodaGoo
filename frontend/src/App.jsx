@@ -43,6 +43,7 @@ const TODA_MENU = [
     { label: "Passengers", href: "/toda/passengers", icon: User },
     { label: "Reports", href: "/toda/reports", icon: FileWarning },
     { label: "Settings", href: "/toda/settings", icon: Settings },
+    { label: "Archives", href: "/toda/archives", icon: Settings },
 ];
 
 const normalizePath = (path) => path.replace(/\/$/, "") || "/";
