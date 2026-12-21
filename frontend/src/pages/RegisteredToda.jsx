@@ -230,6 +230,7 @@ export default function RegisteredTodaList() {
                         'TODA Station',
                         '',
                     ]}
+                    isModal={false}
                     list={list}
                     loading={loading}
                     page={page}
