@@ -23,6 +23,7 @@ const INCIDENT_TYPES = [
 ]
 
 const EMPTY_FILTERS = {
+    search: "",
     date: "",
     incident_types: "",
     severity: "",
@@ -197,6 +198,20 @@ export default function IncidentReports() {
 
             {/* Filters */}
             <div className="flex flex-wrap items-end gap-3">
+                <input
+                    type="text"
+                    inputMode="numeric"
+                    value={draftFilters.search}
+                    onChange={(e) => {
+                        const search = e.target.value.replace(/\D/g, "").slice(0, 18)
+                        setDraftFilters((prev) => ({ ...prev, search }))
+                    }}
+                    placeholder="Search report ID"
+                    aria-label="Search report ID"
+                    className={`${controlClass} w-44`}
+                    style={controlStyle}
+                />
+                
                 <label className="flex flex-col text-[11px] text-gray-400">
                     Select a date
                     <input

@@ -90,6 +90,14 @@ class IncidentReportListCreateView(IdempotentAPIView, ListCreateAPIView):
     def apply_filters(self, qs, admin_qualified):
         params = self.request.query_params
 
+        search = params.get("search", "").strip()
+        if search:
+            report_id = search.removeprefix("#")
+            # length limit keeps the number within the database's integer range
+            if not report_id.isdecimal() or len(report_id) > 18:
+                raise ValidationError({"search": "Enter a valid report ID."})
+            qs = qs.filter(id=int(report_id))
+
         toda_boundary_id = params.get("toda_boundary")
         if toda_boundary_id:
             if not admin_qualified:
