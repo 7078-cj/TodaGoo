@@ -197,7 +197,7 @@ export default function RegisteredTodaList() {
                             placeholder: 'Driver name',
                         },
                         {
-                            key: 'toda_station',
+                            key: 'toda_boundary',
                             type: 'select',
                             placeholder: 'All TODAs',
                             options: todaOptions,
