@@ -135,15 +135,6 @@ class TODAListCreateAPIView(ListCreateAPIView):
             if v:
                 queryset = queryset.filter(**{k: v})
 
-        # registrations whose TODA has a station with this name
-        toda_station = self.request.query_params.get("toda_station")
-        if toda_station:
-            queryset = queryset.filter(
-                toda__in=TodaStation.objects.filter(
-                    name__icontains=toda_station
-                ).values("toda")
-            )
-
         registration_date = self.request.query_params.get("registration_date")
         if registration_date:
             queryset = queryset.filter(registration_date__date=registration_date)
