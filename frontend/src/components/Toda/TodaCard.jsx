@@ -103,7 +103,7 @@ function Meta({ label, value, className = '' }) {
 }
 
 /* ---------- component ---------- */
-export default function TodaCard({ toda, fetchTodas }) {
+export default function TodaCard({ toda, fetchTodas, onDelete }) {
     const [editOpen, setEditOpen] = useState(false)
     const [deleteOpen, setDeleteOpen] = useState(false)
     const [deleteLoading, setDeleteLoading] = useState(false)
@@ -112,17 +112,13 @@ export default function TodaCard({ toda, fetchTodas }) {
     const color = toda.color || colors.secondary
 
     const handleDelete = async () => {
-        try {
-            setDeleteLoading(true)
-            await deleteTODA(toda.id)
-            await fetchTodas()
-            setDeleteOpen(false)
-        } catch (err) {
-            console.error(err)
-            alert('Failed to delete TODA')
-        } finally {
-            setDeleteLoading(false)
-        }
+        setDeleteLoading(true)
+
+        // onDelete catches errors and shows them in TodaList
+        await onDelete(() => deleteTODA(toda.id))
+
+        setDeleteLoading(false)
+        setDeleteOpen(false)
     }
 
     return (

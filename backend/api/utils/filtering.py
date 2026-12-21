@@ -42,11 +42,14 @@ def apply_rating_filter(queryset, params, rating_field):
     return queryset
 
 
-def apply_user_search_filter(queryset, search):
-    if not search:
-        return queryset
-    return queryset.filter(
-        Q(username__icontains=search)
-        | Q(first_name__icontains=search)
-        | Q(last_name__icontains=search)
-    )
+def apply_user_search_filter(qs, search):
+
+    for term in (search or "").split():
+        qs = qs.filter(
+            Q(first_name__icontains=term)
+            | Q(last_name__icontains=term)
+            | Q(username__icontains=term)
+            | Q(email__icontains=term)
+        )
+
+    return qs
