@@ -165,14 +165,14 @@ class TodaValidationMixin:
 
     def validate_vehicle_plate(self, value):
         """
-        Basic PH plate validation (flexible).
-        Accepts: ABC1234, ABC-1234, XYZ 5678
+        PH plate validation. Only ABC-1234 is accepted
+        (three letters, a hyphen, four digits).
         """
-        pattern = r'^[A-Z]{2,3}[-\s]?\d{3,4}$'
+        value = value.strip().upper()
 
-        if not re.fullmatch(pattern, value.upper()):
+        if not re.fullmatch(r'[A-Z]{3}-\d{4}', value):
             raise serializers.ValidationError(
-                "Invalid vehicle plate format (e.g., ABC1234 or ABC-1234)."
+                "Invalid vehicle plate format. Use ABC-1234."
             )
 
         return value.upper()

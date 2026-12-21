@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp, Pencil, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import ArchiveDataView from "./ArchiveDataView";
+
 
 export const TYPE_LABELS = {
     driver: "Driver",
@@ -78,21 +78,6 @@ export default function ArchiveCard({ archive }) {
             </div>
             )}
 
-            {data && Object.keys(data).length > 0 && (
-            <>
-                <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 px-2"
-                onClick={() => setOpen((o) => !o)}
-                >
-                {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                <span className="ml-1">{open ? "Hide details" : "View details"}</span>
-                </Button>
-
-                {open && <ArchiveDataView data={data} />}
-            </>
-            )}
         </CardContent>
         </Card>
     );

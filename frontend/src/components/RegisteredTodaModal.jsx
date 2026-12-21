@@ -9,7 +9,7 @@ const EMPTY = { toda_number: '', driver_name: '', vehicle_plate: '', registratio
 
 // Same rules as the Django mixin
 const TODA_PATTERN = /^(0[1-9]|1[01])-\d{3}$/;
-const PLATE_PATTERN = /^[A-Z]{2,3}[-\s]?\d{3,4}$/;
+const PLATE_PATTERN = /^[A-Z]{3}-\d{4}$/;
 
 const validators = {
     toda_number: (v) => {
@@ -20,7 +20,7 @@ const validators = {
     driver_name: (v) => (!v.trim() ? 'Driver name is required.' : ''),
     vehicle_plate: (v) => {
         if (!v.trim()) return 'Vehicle plate is required.';
-        if (!PLATE_PATTERN.test(v.trim().toUpperCase())) return 'Invalid plate format (e.g., ABC1234 or ABC-1234).';
+        if (!PLATE_PATTERN.test(v.trim().toUpperCase())) return 'Invalid plate format. Use ABC-1234.';
         return '';
     },
 };
