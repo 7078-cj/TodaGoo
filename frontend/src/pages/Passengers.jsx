@@ -149,6 +149,8 @@ export default function Passengers() {
                 row={['First Name', 'Last Name', 'Status', 'At Fault', '']}
                 list={passengers}
                 loading={loading}
+                role="passenger"
+                onToggleBlacklist={handleEdit}
                 dataRender={[
                     {
                         accessor: 'first_name',
