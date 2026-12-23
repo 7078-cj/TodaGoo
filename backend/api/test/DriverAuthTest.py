@@ -4,7 +4,6 @@ from django.contrib.auth.models import User
 from django.contrib.gis.geos import Point, Polygon
 from django.test import override_settings
 from django.urls import reverse
-from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -47,13 +46,11 @@ def make_station(toda, name="Station 1"):
     )
 
 
-def register_vehicle(toda, toda_number, vehicle_plate):
+def register_vehicle(toda, toda_number):
     return RegisteredToda.objects.create(
         toda=toda,
         toda_number=toda_number,  # unique per registration
-        vehicle_plate=vehicle_plate,
         driver_name="Registered Driver",
-        registration_date=timezone.now(),
     )
 
 
@@ -91,7 +88,7 @@ def make_driver(
         vehicle_plate=vehicle_plate,
         rating=rating,
     )
-    register_vehicle(toda, toda_number, vehicle_plate)
+    register_vehicle(toda, toda_number)
     return user
 
 
@@ -112,18 +109,18 @@ class DriverListCreateViewTests(APITestCase):
         self.station_b = make_station(self.toda_b, "Station B")
 
         self.alice = make_driver(
-            "alice", self.toda_a, "01-001", "ABC-111", rating=4.5,
+            "alice", self.toda_a, "01-001", "ABC-1111", rating=4.5,
             station=self.station_a, first_name="Alice", last_name="Smith",
         )
         self.bob = make_driver(
-            "bob", self.toda_b, "02-001", "BCD-222", rating=2.0,
+            "bob", self.toda_b, "02-001", "BCD-2222", rating=2.0,
             station=self.station_b, first_name="Bob", last_name="Jones",
             driver_status="BLACKLISTED",
         )
         self.passenger = User.objects.create_user("passenger", password="x12345678!")
 
         # A vehicle that is registered but not yet attached to any driver
-        register_vehicle(self.toda_a, "01-100", "NEW-999")
+        register_vehicle(self.toda_a, "01-100")
 
     def valid_payload(self, **overrides):
         payload = {
@@ -134,7 +131,7 @@ class DriverListCreateViewTests(APITestCase):
             "driver_profile.address": "45 Sample Ave",
             "driver_profile.contact_number": "09171112222",
             "driver_profile.toda_number": "01-100",
-            "driver_profile.vehicle_plate": "NEW-999",
+            "driver_profile.vehicle_plate": "NEW-9999",
         }
         payload.update(overrides)
         return payload
@@ -188,24 +185,13 @@ class DriverListCreateViewTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(User.objects.filter(username="newdriver").exists())
 
-    def test_create_plate_already_used_returns_400(self):
-        # ABC-111 is registered AND already attached to alice
-        payload = self.valid_payload(
-            **{
-                "driver_profile.toda_number": "01-001",
-                "driver_profile.vehicle_plate": "ABC-111",
-            }
-        )
+    def test_create_toda_number_already_used_returns_400(self):
+        # 01-001 is registered AND already attached to alice
+        payload = self.valid_payload(**{"driver_profile.toda_number": "01-001"})
         response = self.client.post(self.url, payload, format="multipart")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(User.objects.filter(username="newdriver").exists())
-
-    def test_create_mismatched_number_and_plate_returns_400(self):
-        # valid number from one registration, plate from another
-        payload = self.valid_payload(**{"driver_profile.toda_number": "02-001"})
-        response = self.client.post(self.url, payload, format="multipart")
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_create_missing_profile_returns_400(self):
         payload = {
@@ -344,11 +330,11 @@ class DriverRetrieveUpdateDestroyViewTests(APITestCase):
         self.station_a2 = make_station(self.toda_a, "Station A2")
 
         self.alice = make_driver(
-            "alice", self.toda_a, "01-001", "ABC-111",
+            "alice", self.toda_a, "01-001", "ABC-1111",
             station=self.station_a, first_name="Alice",
         )
         self.bob = make_driver(
-            "bob", self.toda_a, "01-002", "BCD-222", first_name="Bob"
+            "bob", self.toda_a, "01-002", "BCD-2222", first_name="Bob"
         )
         self.alice_url = reverse(DETAIL_URL, kwargs={"pk": self.alice.pk})
 
@@ -431,41 +417,40 @@ class DriverRetrieveUpdateDestroyViewTests(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_update_to_unregistered_plate_returns_400(self):
+    def test_update_to_unregistered_toda_number_returns_400(self):
         self.client.force_authenticate(self.alice)
         response = self.client.patch(
-            self.alice_url, {"driver_profile.vehicle_plate": "ZZZ-000"}, format="multipart"
+            self.alice_url, {"driver_profile.toda_number": "09-999"}, format="multipart"
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.alice.driver_profile.refresh_from_db()
-        self.assertEqual(self.alice.driver_profile.vehicle_plate, "ABC-111")
+        self.assertEqual(self.alice.driver_profile.toda_number, "01-001")
 
-    def test_update_to_plate_owned_by_another_driver_returns_400(self):
+    def test_update_to_toda_number_owned_by_another_driver_returns_400(self):
         self.client.force_authenticate(self.alice)
         response = self.client.patch(
-            self.alice_url,
-            {
-                "driver_profile.toda_number": "01-002",
-                "driver_profile.vehicle_plate": "BCD-222",
-            },
-            format="multipart",
+            self.alice_url, {"driver_profile.toda_number": "01-002"}, format="multipart"
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_update_to_new_registered_plate_succeeds(self):
-        register_vehicle(self.toda_a, "01-003", "NEW-333")
+    def test_update_to_new_registered_toda_number_succeeds(self):
+        register_vehicle(self.toda_a, "01-003")
         self.client.force_authenticate(self.alice)
         response = self.client.patch(
-            self.alice_url,
-            {
-                "driver_profile.toda_number": "01-003",
-                "driver_profile.vehicle_plate": "NEW-333",
-            },
-            format="multipart",
+            self.alice_url, {"driver_profile.toda_number": "01-003"}, format="multipart"
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.alice.driver_profile.refresh_from_db()
-        self.assertEqual(self.alice.driver_profile.vehicle_plate, "NEW-333")
+        self.assertEqual(self.alice.driver_profile.toda_number, "01-003")
+
+    def test_update_plate_only_does_not_check_registration(self):
+        self.client.force_authenticate(self.alice)
+        response = self.client.patch(
+            self.alice_url, {"driver_profile.vehicle_plate": "ZZZ-0000"}, format="multipart"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.alice.driver_profile.refresh_from_db()
+        self.assertEqual(self.alice.driver_profile.vehicle_plate, "ZZZ-0000")
 
     def test_resubmitting_own_plate_is_allowed(self):
         self.client.force_authenticate(self.alice)
@@ -473,7 +458,7 @@ class DriverRetrieveUpdateDestroyViewTests(APITestCase):
             self.alice_url,
             {
                 "driver_profile.toda_number": "01-001",
-                "driver_profile.vehicle_plate": "ABC-111",
+                "driver_profile.vehicle_plate": "ABC-1111",
             },
             format="multipart",
         )

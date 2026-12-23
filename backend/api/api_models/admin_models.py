@@ -5,8 +5,6 @@ from django.db.models.functions import Lower
 class RegisteredToda(models.Model):
     toda_number = models.CharField(max_length=20, unique=True, help_text="Unique identifier for the registered Toda")
     driver_name = models.CharField(max_length=100)
-    vehicle_plate = models.CharField(max_length=20, unique=True, help_text="Vehicle plate number")
-    registration_date = models.DateTimeField()
     toda=models.ForeignKey('Toda', on_delete=models.PROTECT, related_name='drivers')
 
     def __str__(self):

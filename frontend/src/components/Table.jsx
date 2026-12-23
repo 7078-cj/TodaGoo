@@ -27,6 +27,8 @@ export default function Table({
     list = [],
     loading,
     onToggleBlacklist,  // async (user, shouldBlacklist) => void
+    onEdit = null,      // (item) => void, no edit button if null
+    onDelete = null,    // (item) => void, no delete button if null
     isModal = true
 }) {
     const [selected, setSelected] = useState(null)
@@ -35,7 +37,8 @@ export default function Table({
 
     const normalizedRole = resolveRole(role, list[0])
     const columns = dataRender ?? TABLE_COLUMNS[normalizedRole] ?? []
-    const headers = row ?? columns.map((c) => c.label)
+    const baseHeaders = row ?? columns.map((c) => c.label)
+    const headers = onEdit || onDelete ? [...baseHeaders, 'Actions'] : baseHeaders
 
     const openProfile = (item) => {
         const itemRole = resolveRole(role, item)
@@ -93,6 +96,8 @@ export default function Table({
                                 item={item}
                                 columns={columns}
                                 onView={openProfile}
+                                onEdit={onEdit}
+                                onDelete={onDelete}
                             />
                         ))
                     )}

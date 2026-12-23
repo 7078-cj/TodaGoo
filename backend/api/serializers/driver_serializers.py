@@ -68,37 +68,29 @@ class DriverSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError("driver_profile is required")
             return attrs
 
-        is_update = self.instance is not None
-        changing_registration = 'toda_number' in driver_data or 'vehicle_plate' in driver_data
+        # None on create, or if the user has no driver profile yet
+        current = getattr(self.instance, 'driver_profile', None)
 
-        
-
-        if not is_update or changing_registration:
-            if is_update:
-                current = self.instance.driver_profile
-                toda_number = driver_data.get('toda_number', current.toda_number)
-                vehicle_plate = driver_data.get('vehicle_plate', current.vehicle_plate)
-            else:
-                toda_number = driver_data.get('toda_number')
-                vehicle_plate = driver_data.get('vehicle_plate')
+        # Check on create, or when toda_number is sent on update
+        if self.instance is None or 'toda_number' in driver_data:
+            toda_number = driver_data.get('toda_number')
+            if not toda_number:
+                raise serializers.ValidationError("TODA number is required.")
 
             registered_toda = RegisteredToda.objects.filter(
                 toda_number=toda_number,
-                vehicle_plate=vehicle_plate
             ).select_related('toda').first()
 
             if not registered_toda:
-                raise serializers.ValidationError(
-                    "TODA number and vehicle plate are not registered."
-                )
+                raise serializers.ValidationError("TODA number is not registered.")
 
-            plate_qs = Driver.objects.filter(vehicle_plate=vehicle_plate)
-            if self.instance is not None:
-                plate_qs = plate_qs.exclude(pk=self.instance.driver_profile.pk)
+            drivers = Driver.objects.filter(toda_number=toda_number)
+            if current is not None:
+                drivers = drivers.exclude(pk=current.pk)
 
-            if plate_qs.exists():
+            if drivers.exists():
                 raise serializers.ValidationError(
-                    "This vehicle is already registered to a driver."
+                    "This TODA number is already registered to a driver."
                 )
 
             self._registered_toda = registered_toda
@@ -135,7 +127,7 @@ class DriverSerializer(serializers.ModelSerializer):
                 )
         except IntegrityError:
             raise serializers.ValidationError(
-                {"driver_profile": {"vehicle_plate": "This vehicle is already registered to a driver."}}
+                {"driver_profile": {"toda_number": "This Toda number is already registered to a driver."}}
             )
 
         return user

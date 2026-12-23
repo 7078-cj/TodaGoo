@@ -15,10 +15,8 @@ export default function DriverProfileForm({ formData, setFormData, onSubmit, ser
     const [address, setAddress] = useState("");
     const [contact_number, setContactNumber] = useState("");
     const [toda_number, setTodaNumber] = useState("");
-    const [license_number, setLicenseNumber] = useState("");
     const [vehicle_plate, setVehiclePlate] = useState("");
 
-    const [license_id_picture, setLicenseIdPicture] = useState(null);
     const [profile_picture, setProfilePicture] = useState(null);
     const [vehicle_front_picture, setVehicleFrontPicture] = useState(null);
     const [vehicle_back_picture, setVehicleBackPicture] = useState(null);
@@ -116,19 +114,11 @@ export default function DriverProfileForm({ formData, setFormData, onSubmit, ser
             newErrors.toda_station = "Please select a TODA station";
         }
 
-        if (!license_number.trim()) {
-            newErrors.license_number = "License number is required";
-        }
-
-        const platePattern = /^[A-Z]{2,3}[- ]?\d{3,4}$/i;
+        const platePattern = /^[A-Z]{3}-\d{4}$/;
         if (!vehicle_plate) {
             newErrors.vehicle_plate = "Vehicle plate is required";
         } else if (!platePattern.test(vehicle_plate)) {
-            newErrors.vehicle_plate = "Invalid plate format (e.g., ABC1234)";
-        }
-
-        if (!license_id_picture) {
-            newErrors.license_id_picture = "License ID image is required";
+            newErrors.vehicle_plate = "Invalid plate format (e.g., ABC-1234)";
         }
 
         if (!profile_picture) {
@@ -155,9 +145,7 @@ export default function DriverProfileForm({ formData, setFormData, onSubmit, ser
             contact_number,
             toda_number,
             toda_station: selectedStation.id,
-            license_number: license_number.trim(),
             vehicle_plate,
-            license_id_picture,
             profile_picture,
             vehicle_front_picture,
             vehicle_back_picture,
@@ -220,30 +208,13 @@ export default function DriverProfileForm({ formData, setFormData, onSubmit, ser
             )}
 
             <FormTextField
-                label="License Number"
-                value={license_number}
-                onChangeText={setLicenseNumber}
-                autoCapitalize="characters"
-                error={errors.license_number}
-            />
-
-            <FormTextField
                 label="Vehicle Plate"
                 value={vehicle_plate}
                 onChangeText={(text) => setVehiclePlate(text.toUpperCase())}
-                placeholder="e.g. ABC1234"
+                placeholder="e.g. ABC-1234"
                 autoCapitalize="characters"
                 error={errors.vehicle_plate}
             />
-
-            <PickImageComponent
-                label="License ID"
-                setImage={setLicenseIdPicture}
-                image={license_id_picture}
-            />
-            {errors.license_id_picture && (
-                <Text className={imageError}>{errors.license_id_picture}</Text>
-            )}
 
             <PickImageComponent
                 label="Profile Picture"
