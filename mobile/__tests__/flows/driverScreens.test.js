@@ -1,5 +1,5 @@
 // Driver flow through the real screens: Landing → Choose a role → Sign up (account, then profile with
-// TODA station + 4 photos) → OTP → Home ("Ready") → New Booking popup → Accept → trip screen (pickup
+// TODA station + 3 photos) → OTP → Home ("Ready") → New Booking popup → Accept → trip screen (pickup
 // locked until within 150 m) → Pick Up Passenger → Complete Ride → receipt → Rate Passenger → Home.
 // Every step checks what the screen shows; the screens' own router calls move the flow on
 // (appHarness.js). A seeded passenger on the fake backend (fakeBackend.js) books the ride.
@@ -32,7 +32,7 @@ const RIDE = {
     routes: [PLACES.pickup, PLACES.dropoff],
     type: "regular",
 };
-const PHOTOS = ["License ID", "Profile Picture", "Vehicle Front", "Vehicle Back"];
+const PHOTOS = ["Profile Picture", "Vehicle Front", "Vehicle Back"];
 
 let backend;
 let restoreConsole;
@@ -77,7 +77,7 @@ async function fillProfile({ skip = [], toda = "07-123" } = {}) {
         await screen.findByText("Malolos Crossing", {}, { timeout: 2000 });
         await press("Malolos Crossing");
     }
-    await fill({ "License Number": "N01-23-456789", "Vehicle Plate": "TRY 123" });
+    await fill({ "Vehicle Plate": "TRY-1234" });
     for (const label of PHOTOS) if (!skip.includes(label)) await choosePhoto(label);
 }
 
@@ -140,7 +140,7 @@ describe("driver screens: happy path", () => {
         // ---- sign up: account step, then profile with a TODA station and the photos ----
         await openSignUp();
         await fillProfile();
-        expect(screen.queryAllByText("Click to Upload")).toHaveLength(0); // all 4 photos picked
+        expect(screen.queryAllByText("Click to Upload")).toHaveLength(0); // all 3 photos picked
         await press("Register");
         await waitForScreen("/otp", "Enter your code");
         const signup = backend.requests.find((r) => r.path === "driver/");
@@ -149,7 +149,7 @@ describe("driver screens: happy path", () => {
             first_name: "Pedro",
             last_name: "Reyes",
             __multipart: true,
-            driver_profile: { toda_number: "07-123", toda_station: "71", vehicle_plate: "TRY 123" },
+            driver_profile: { toda_number: "07-123", toda_station: "71", vehicle_plate: "TRY-1234" },
         });
 
         // ---- OTP ----
@@ -254,7 +254,7 @@ describe("driver screens: errors", () => {
             await openSignUp();
             await fill({ "Vehicle Plate": "1234" });
             await press("Register");
-            expect(screen.getByText("Invalid plate format (e.g., ABC1234)")).toBeTruthy();
+            expect(screen.getByText("Invalid plate format (e.g., ABC-1234)")).toBeTruthy();
         });
 
         it("a taken username: the server's reason is shown and the screen stays on the form", async () => {
