@@ -133,6 +133,11 @@ export default function RegisteredTodaList() {
         setModalOpen(true)
     }
 
+    const handleDelete = (item) => {
+        setDeleteTarget(item)
+        setDeleteOpen(true)
+    }
+
     const handleAdd = () => {
         setSelected(null)
         setModalOpen(true)
@@ -227,12 +232,10 @@ export default function RegisteredTodaList() {
                         'Driver',
                         'TODA Number',
                         'TODA',
-                        '',
                     ]}
                     isModal={false}
                     list={list}
                     loading={loading}
-                    page={page}
                     dataRender={[
                         {
                             accessor: 'driver_name',
@@ -247,9 +250,8 @@ export default function RegisteredTodaList() {
                             className: '',
                         },
                     ]}
-                    handleEdit={handleEdit}
-                    setDeleteTarget={setDeleteTarget}
-                    setDeleteOpen={setDeleteOpen}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
                 />
 
                 <Pagination
