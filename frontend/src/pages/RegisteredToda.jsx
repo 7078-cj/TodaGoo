@@ -225,7 +225,6 @@ export default function RegisteredTodaList() {
                 <Table
                     row={[
                         'Driver',
-                        'Plate No.',
                         'TODA Number',
                         'TODA',
                         '',
@@ -238,10 +237,6 @@ export default function RegisteredTodaList() {
                         {
                             accessor: 'driver_name',
                             className: 'font-medium',
-                        },
-                        {
-                            accessor: 'vehicle_plate',
-                            className: 'font-mono',
                         },
                         {
                             accessor: 'toda_number',

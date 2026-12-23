@@ -127,17 +127,12 @@ class TODAListCreateAPIView(ListCreateAPIView):
         filters = {
             "toda_number__icontains": self.request.query_params.get("toda_number"),
             "driver_name__icontains": self.request.query_params.get("driver_name"),
-            "vehicle_plate__icontains": self.request.query_params.get("vehicle_plate"),
             "toda__name__icontains": self.request.query_params.get("toda_boundary"),
         }
 
         for k, v in filters.items():
             if v:
                 queryset = queryset.filter(**{k: v})
-
-        registration_date = self.request.query_params.get("registration_date")
-        if registration_date:
-            queryset = queryset.filter(registration_date__date=registration_date)
 
         return queryset
 
@@ -197,8 +192,7 @@ class TODAListCreateAPIView(ListCreateAPIView):
                 status=400,
             )
 
-        required_cols = {"toda_number", "vehicle_plate", "driver_name",
-                            "registration_date", "toda_name"}
+        required_cols = {"toda_number", "driver_name", "toda_name"}
         if not required_cols.issubset(df.columns):
             return Response({"error": f"Missing columns. Required: {required_cols}"}, status=400)
 
@@ -222,25 +216,17 @@ class TODAListCreateAPIView(ListCreateAPIView):
         if existing:
             problems.append(f"Already registered: {', '.join(sorted(existing))}")
 
-        objects = []
-        for _, row in df.iterrows():
-            reg_date = pd.to_datetime(row["registration_date"], errors="coerce")
-            if pd.isna(reg_date):
-                problems.append(f"Invalid registration_date for {row['toda_number']}")
-                continue
-            reg_date = reg_date.to_pydatetime()
-            if timezone.is_naive(reg_date):
-                reg_date = timezone.make_aware(reg_date)
-            objects.append(RegisteredToda(
-                toda_number=row["toda_number"],
-                vehicle_plate=row["vehicle_plate"],
-                driver_name=row["driver_name"],
-                registration_date=reg_date,
-                toda=toda_cache.get(row["toda_number"][:2]),
-            ))
-
         if problems:
             return Response({"error": "Upload rejected.", "details": problems}, status=400)
+
+        objects = [
+            RegisteredToda(
+                toda_number=row["toda_number"],
+                driver_name=row["driver_name"],
+                toda=toda_cache[row["toda_number"][:2]],
+            )
+            for _, row in df.iterrows()
+        ]
 
         with transaction.atomic():
             RegisteredToda.objects.bulk_create(objects)

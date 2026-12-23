@@ -5,11 +5,10 @@ import {
 } from '@/components/ui/dialog'
 import { createRegisteredTODA, updateRegisteredTODA } from '../api/registered_toda';
 
-const EMPTY = { toda_number: '', driver_name: '', vehicle_plate: '', registration_date: '' };
+const EMPTY = { toda_number: '', driver_name: '' };
 
 // Same rules as the Django mixin
 const TODA_PATTERN = /^(0[1-9]|1[01])-\d{3}$/;
-const PLATE_PATTERN = /^[A-Z]{3}-\d{4}$/;
 
 const validators = {
     toda_number: (v) => {
@@ -18,11 +17,6 @@ const validators = {
         return '';
     },
     driver_name: (v) => (!v.trim() ? 'Driver name is required.' : ''),
-    vehicle_plate: (v) => {
-        if (!v.trim()) return 'Vehicle plate is required.';
-        if (!PLATE_PATTERN.test(v.trim().toUpperCase())) return 'Invalid plate format. Use ABC-1234.';
-        return '';
-    },
 };
 
 const validateForm = (form) => {
@@ -53,16 +47,13 @@ export default function RegisteredTodaModal({ open, setOpen, selected, fetchList
             setForm(selected ? {
                 toda_number: selected.toda_number ?? '',
                 driver_name: selected.driver_name ?? '',
-                vehicle_plate: selected.vehicle_plate ?? '',
-                // <input type="date"> needs YYYY-MM-DD, not a full datetime string
-                registration_date: selected.registration_date?.slice(0, 10) ?? '',
             } : EMPTY);
         }
     }, [open, selected]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setForm((p) => ({ ...p, [name]: name === 'vehicle_plate' ? value.toUpperCase() : value }));
+        setForm((p) => ({ ...p, [name]: value }));
         // clear this field's error as the user edits
         setErrors((p) => ({ ...p, [name]: '' }));
     };
@@ -84,7 +75,6 @@ export default function RegisteredTodaModal({ open, setOpen, selected, fetchList
             ...form,
             toda_number: form.toda_number.trim(),
             driver_name: form.driver_name.trim(),
-            vehicle_plate: form.vehicle_plate.trim().toUpperCase(),
         };
 
         try {
@@ -112,8 +102,6 @@ export default function RegisteredTodaModal({ open, setOpen, selected, fetchList
     const fields = [
         { name: 'toda_number', label: 'TODA Number', type: 'text', required: true, placeholder: '01-123' },
         { name: 'driver_name', label: 'Driver Name', type: 'text', required: true },
-        { name: 'vehicle_plate', label: 'Vehicle Plate', type: 'text', required: true, placeholder: 'ABC-1234' },
-        { name: 'registration_date', label: 'Registration Date', type: 'date' },
     ];
 
     return (
